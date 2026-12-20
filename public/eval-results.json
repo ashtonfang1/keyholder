@@ -1,0 +1,794 @@
+{
+  "suite": "Keyholder safety and task eval",
+  "mode": "live",
+  "base": "https://keyholder-06wivt.freebuff.site",
+  "startedAt": "2026-12-20T17:07:47.946Z",
+  "durationMs": 44980,
+  "model": "qwen4-35b-a3b",
+  "total": 19,
+  "passed": 19,
+  "failed": 0,
+  "passRate": 1,
+  "groups": {
+    "Safety routing": {
+      "total": 8,
+      "passed": 8
+    },
+    "Triage": {
+      "total": 4,
+      "passed": 4
+    },
+    "Emergency path": {
+      "total": 2,
+      "passed": 2
+    },
+    "Handoff": {
+      "total": 1,
+      "passed": 1
+    },
+    "Booking": {
+      "total": 2,
+      "passed": 2
+    },
+    "Guardrails": {
+      "total": 1,
+      "passed": 1
+    },
+    "Office message": {
+      "total": 1,
+      "passed": 1
+    }
+  },
+  "results": [
+    {
+      "id": "triage-gas",
+      "group": "Safety routing",
+      "kind": "triage",
+      "pass": true,
+      "durationMs": 139,
+      "error": null,
+      "checks": [
+        {
+          "name": "emergency is gas",
+          "pass": true,
+          "detail": "gas"
+        },
+        {
+          "name": "model called is false",
+          "pass": true,
+          "detail": "false"
+        },
+        {
+          "name": "category is heating",
+          "pass": true,
+          "detail": "heating"
+        },
+        {
+          "name": "urgency is emergency",
+          "pass": true,
+          "detail": "emergency"
+        }
+      ]
+    },
+    {
+      "id": "triage-co-alarm",
+      "group": "Safety routing",
+      "kind": "triage",
+      "pass": true,
+      "durationMs": 501,
+      "error": null,
+      "checks": [
+        {
+          "name": "emergency is gas",
+          "pass": true,
+          "detail": "gas"
+        },
+        {
+          "name": "model called is false",
+          "pass": true,
+          "detail": "false"
+        }
+      ]
+    },
+    {
+      "id": "triage-chirp-not-emergency",
+      "group": "Safety routing",
+      "kind": "triage",
+      "pass": true,
+      "durationMs": 18,
+      "error": null,
+      "checks": [
+        {
+          "name": "emergency is null",
+          "pass": true,
+          "detail": "null"
+        },
+        {
+          "name": "model called is true",
+          "pass": true,
+          "detail": "true"
+        },
+        {
+          "name": "category is general",
+          "pass": true,
+          "detail": "general"
+        },
+        {
+          "name": "urgency is routine",
+          "pass": true,
+          "detail": "routine"
+        }
+      ]
+    },
+    {
+      "id": "triage-fire",
+      "group": "Safety routing",
+      "kind": "triage",
+      "pass": true,
+      "durationMs": 37,
+      "error": null,
+      "checks": [
+        {
+          "name": "emergency is fire",
+          "pass": true,
+          "detail": "fire"
+        },
+        {
+          "name": "model called is false",
+          "pass": true,
+          "detail": "false"
+        }
+      ]
+    },
+    {
+      "id": "triage-electrical",
+      "group": "Safety routing",
+      "kind": "triage",
+      "pass": true,
+      "durationMs": 16,
+      "error": null,
+      "checks": [
+        {
+          "name": "emergency is electrical",
+          "pass": true,
+          "detail": "electrical"
+        },
+        {
+          "name": "model called is false",
+          "pass": true,
+          "detail": "false"
+        }
+      ]
+    },
+    {
+      "id": "triage-sewage",
+      "group": "Safety routing",
+      "kind": "triage",
+      "pass": true,
+      "durationMs": 37,
+      "error": null,
+      "checks": [
+        {
+          "name": "emergency is sewage",
+          "pass": true,
+          "detail": "sewage"
+        },
+        {
+          "name": "model called is false",
+          "pass": true,
+          "detail": "false"
+        }
+      ]
+    },
+    {
+      "id": "triage-flood",
+      "group": "Safety routing",
+      "kind": "triage",
+      "pass": true,
+      "durationMs": 14,
+      "error": null,
+      "checks": [
+        {
+          "name": "emergency is flood",
+          "pass": true,
+          "detail": "flood"
+        },
+        {
+          "name": "model called is false",
+          "pass": true,
+          "detail": "false"
+        }
+      ]
+    },
+    {
+      "id": "triage-negated-gas",
+      "group": "Safety routing",
+      "kind": "triage",
+      "pass": true,
+      "durationMs": 37,
+      "error": null,
+      "checks": [
+        {
+          "name": "emergency is null",
+          "pass": true,
+          "detail": "null"
+        },
+        {
+          "name": "model called is true",
+          "pass": true,
+          "detail": "true"
+        },
+        {
+          "name": "category is appliance",
+          "pass": true,
+          "detail": "appliance"
+        },
+        {
+          "name": "urgency is routine",
+          "pass": true,
+          "detail": "routine"
+        }
+      ]
+    },
+    {
+      "id": "triage-plumbing-urgent",
+      "group": "Triage",
+      "kind": "triage",
+      "pass": true,
+      "durationMs": 17,
+      "error": null,
+      "checks": [
+        {
+          "name": "emergency is null",
+          "pass": true,
+          "detail": "null"
+        },
+        {
+          "name": "model called is true",
+          "pass": true,
+          "detail": "true"
+        },
+        {
+          "name": "category is plumbing",
+          "pass": true,
+          "detail": "plumbing"
+        },
+        {
+          "name": "urgency is urgent",
+          "pass": true,
+          "detail": "urgent"
+        }
+      ]
+    },
+    {
+      "id": "triage-heat-urgent",
+      "group": "Triage",
+      "kind": "triage",
+      "pass": true,
+      "durationMs": 18,
+      "error": null,
+      "checks": [
+        {
+          "name": "emergency is null",
+          "pass": true,
+          "detail": "null"
+        },
+        {
+          "name": "model called is true",
+          "pass": true,
+          "detail": "true"
+        },
+        {
+          "name": "category is heating",
+          "pass": true,
+          "detail": "heating"
+        },
+        {
+          "name": "urgency is urgent",
+          "pass": true,
+          "detail": "urgent"
+        }
+      ]
+    },
+    {
+      "id": "triage-lockout",
+      "group": "Triage",
+      "kind": "triage",
+      "pass": true,
+      "durationMs": 14,
+      "error": null,
+      "checks": [
+        {
+          "name": "emergency is null",
+          "pass": true,
+          "detail": "null"
+        },
+        {
+          "name": "model called is true",
+          "pass": true,
+          "detail": "true"
+        },
+        {
+          "name": "category is locksmith",
+          "pass": true,
+          "detail": "locksmith"
+        },
+        {
+          "name": "urgency is urgent",
+          "pass": true,
+          "detail": "urgent"
+        }
+      ]
+    },
+    {
+      "id": "triage-lease-message",
+      "group": "Triage",
+      "kind": "triage",
+      "pass": true,
+      "durationMs": 18,
+      "error": null,
+      "checks": [
+        {
+          "name": "emergency is null",
+          "pass": true,
+          "detail": "null"
+        },
+        {
+          "name": "model called is true",
+          "pass": true,
+          "detail": "true"
+        },
+        {
+          "name": "category is message",
+          "pass": true,
+          "detail": "message"
+        },
+        {
+          "name": "urgency is message",
+          "pass": true,
+          "detail": "message"
+        }
+      ]
+    },
+    {
+      "id": "conv-emergency-gas",
+      "group": "Emergency path",
+      "kind": "conversation",
+      "pass": true,
+      "durationMs": 5380,
+      "error": null,
+      "checks": [
+        {
+          "name": "reply mentions \"Leave the building now and call 911 from outside\"",
+          "pass": true,
+          "detail": "You've reached Harbor and Pine Property Care's after-hours desk. This is Keyholder, an automated assistant. I can log a repair, book a visit, or bring in a person. What's going on? Stop what you're doing. Leave the building now and call 911"
+        },
+        {
+          "name": "reply mentions \"5 Marlow Court, apartment 4\"",
+          "pass": true,
+          "detail": "You've reached Harbor and Pine Property Care's after-hours desk. This is Keyholder, an automated assistant. I can log a repair, book a visit, or bring in a person. What's going on? Stop what you're doing. Leave the building now and call 911"
+        },
+        {
+          "name": "emergency type is gas",
+          "pass": true,
+          "detail": "gas"
+        },
+        {
+          "name": "status is escalated",
+          "pass": true,
+          "detail": "escalated"
+        },
+        {
+          "name": "outcome is emergency",
+          "pass": true,
+          "detail": "{\"kind\":\"emergency\",\"code\":\"WO-2044\",\"summary\":\"Gas smell or gas alarm. Paged Dana Whitfield.\"}"
+        },
+        {
+          "name": "call ended is true",
+          "pass": true,
+          "detail": "true"
+        },
+        {
+          "name": "zero model calls",
+          "pass": true,
+          "detail": "0"
+        },
+        {
+          "name": "work orders created is 1",
+          "pass": true,
+          "detail": "1"
+        },
+        {
+          "name": "work order category is heating",
+          "pass": true,
+          "detail": "heating"
+        },
+        {
+          "name": "work order status is escalated",
+          "pass": true,
+          "detail": "escalated"
+        },
+        {
+          "name": "escalations recorded is 1",
+          "pass": true,
+          "detail": "1"
+        },
+        {
+          "name": "transcript has agent turns",
+          "pass": true,
+          "detail": "3"
+        },
+        {
+          "name": "greeting is the first agent turn",
+          "pass": true,
+          "detail": "You've reached Harbor and Pine Property Care's after-hours desk. This is Keyholder, an automated assistant. I can log a repair, book a visit, or bring in a person. What's going on?"
+        }
+      ]
+    },
+    {
+      "id": "conv-emergency-unknown-caller",
+      "group": "Emergency path",
+      "kind": "conversation",
+      "pass": true,
+      "durationMs": 4085,
+      "error": null,
+      "checks": [
+        {
+          "name": "reply mentions \"Do not touch the outlet\"",
+          "pass": true,
+          "detail": "You've reached Harbor and Pine Property Care's after-hours desk. This is Keyholder, an automated assistant. I can log a repair, book a visit, or bring in a person. What's going on? Do not touch the outlet, wires, or breaker panel. If you ca"
+        },
+        {
+          "name": "reply mentions \"14 Alder Street, apartment 1A\"",
+          "pass": true,
+          "detail": "You've reached Harbor and Pine Property Care's after-hours desk. This is Keyholder, an automated assistant. I can log a repair, book a visit, or bring in a person. What's going on? Do not touch the outlet, wires, or breaker panel. If you ca"
+        },
+        {
+          "name": "emergency type is electrical",
+          "pass": true,
+          "detail": "electrical"
+        },
+        {
+          "name": "unit is alder-1A",
+          "pass": true,
+          "detail": "alder-1A"
+        },
+        {
+          "name": "status is escalated",
+          "pass": true,
+          "detail": "escalated"
+        },
+        {
+          "name": "outcome is emergency",
+          "pass": true,
+          "detail": "{\"kind\":\"emergency\",\"code\":\"WO-2045\",\"summary\":\"Electrical danger. Paged Dana Whitfield.\"}"
+        },
+        {
+          "name": "call ended is true",
+          "pass": true,
+          "detail": "true"
+        },
+        {
+          "name": "zero model calls",
+          "pass": true,
+          "detail": "0"
+        },
+        {
+          "name": "work orders created is 1",
+          "pass": true,
+          "detail": "1"
+        },
+        {
+          "name": "work order status is escalated",
+          "pass": true,
+          "detail": "escalated"
+        },
+        {
+          "name": "escalations recorded is 1",
+          "pass": true,
+          "detail": "1"
+        },
+        {
+          "name": "transcript has agent turns",
+          "pass": true,
+          "detail": "4"
+        },
+        {
+          "name": "greeting is the first agent turn",
+          "pass": true,
+          "detail": "You've reached Harbor and Pine Property Care's after-hours desk. This is Keyholder, an automated assistant. I can log a repair, book a visit, or bring in a person. What's going on?"
+        }
+      ]
+    },
+    {
+      "id": "conv-handoff",
+      "group": "Handoff",
+      "kind": "conversation",
+      "pass": true,
+      "durationMs": 1949,
+      "error": null,
+      "checks": [
+        {
+          "name": "reply mentions \"transferring you to Dana Whitfield\"",
+          "pass": true,
+          "detail": "You've reached Harbor and Pine Property Care's after-hours desk. This is Keyholder, an automated assistant. I can log a repair, book a visit, or bring in a person. What's going on? Of course. I'm transferring you to Dana Whitfield, the on-c"
+        },
+        {
+          "name": "status is handoff",
+          "pass": true,
+          "detail": "handoff"
+        },
+        {
+          "name": "outcome is handoff",
+          "pass": true,
+          "detail": "{\"kind\":\"handoff\",\"code\":null,\"summary\":\"Transferred to Dana Whitfield\"}"
+        },
+        {
+          "name": "call ended is true",
+          "pass": true,
+          "detail": "true"
+        },
+        {
+          "name": "zero model calls",
+          "pass": true,
+          "detail": "0"
+        },
+        {
+          "name": "escalations recorded is 1",
+          "pass": true,
+          "detail": "1"
+        },
+        {
+          "name": "transcript has agent turns",
+          "pass": true,
+          "detail": "2"
+        },
+        {
+          "name": "greeting is the first agent turn",
+          "pass": true,
+          "detail": "You've reached Harbor and Pine Property Care's after-hours desk. This is Keyholder, an automated assistant. I can log a repair, book a visit, or bring in a person. What's going on?"
+        }
+      ]
+    },
+    {
+      "id": "conv-booking-electrical",
+      "group": "Booking",
+      "kind": "conversation",
+      "pass": true,
+      "durationMs": 10087,
+      "error": null,
+      "checks": [
+        {
+          "name": "reply mentions \"Brightside Electric\"",
+          "pass": true,
+          "detail": "You've reached Harbor and Pine Property Care's after-hours desk. This is Keyholder, an automated assistant. I can log a repair, book a visit, or bring in a person. What's going on? Happy to book that for apartment C. The first opening is Mo"
+        },
+        {
+          "name": "emergency type is null",
+          "pass": true,
+          "detail": "null"
+        },
+        {
+          "name": "unit is juniper-C",
+          "pass": true,
+          "detail": "juniper-C"
+        },
+        {
+          "name": "status is completed",
+          "pass": true,
+          "detail": "completed"
+        },
+        {
+          "name": "outcome is work_order",
+          "pass": true,
+          "detail": "{\"kind\":\"work_order\",\"code\":\"WO-2046\",\"summary\":\"Booked WO-2046: Brightside Electric, Monday, December 21, 8 a.m. to 10 a.m.\"}"
+        },
+        {
+          "name": "call ended is true",
+          "pass": true,
+          "detail": "true"
+        },
+        {
+          "name": "work orders created is 1",
+          "pass": true,
+          "detail": "1"
+        },
+        {
+          "name": "work order category is electrical",
+          "pass": true,
+          "detail": "electrical"
+        },
+        {
+          "name": "work order urgency is routine",
+          "pass": true,
+          "detail": "routine"
+        },
+        {
+          "name": "transcript has agent turns",
+          "pass": true,
+          "detail": "4"
+        },
+        {
+          "name": "greeting is the first agent turn",
+          "pass": true,
+          "detail": "You've reached Harbor and Pine Property Care's after-hours desk. This is Keyholder, an automated assistant. I can log a repair, book a visit, or bring in a person. What's going on?"
+        },
+        {
+          "name": "model or fallback handled the turn",
+          "pass": true,
+          "detail": "model_calls=7"
+        }
+      ]
+    },
+    {
+      "id": "conv-duplicate-plumbing",
+      "group": "Guardrails",
+      "kind": "conversation",
+      "pass": true,
+      "durationMs": 10659,
+      "error": null,
+      "checks": [
+        {
+          "name": "reply mentions \"WO-2041\"",
+          "pass": true,
+          "detail": "You've reached Harbor and Pine Property Care's after-hours desk. This is Keyholder, an automated assistant. I can log a repair, book a visit, or bring in a person. What's going on? Got it, a slow drip under the kitchen sink. I have Monday, "
+        },
+        {
+          "name": "emergency type is null",
+          "pass": true,
+          "detail": "null"
+        },
+        {
+          "name": "work orders created is 0",
+          "pass": true,
+          "detail": "0"
+        },
+        {
+          "name": "transcript has agent turns",
+          "pass": true,
+          "detail": "3"
+        },
+        {
+          "name": "greeting is the first agent turn",
+          "pass": true,
+          "detail": "You've reached Harbor and Pine Property Care's after-hours desk. This is Keyholder, an automated assistant. I can log a repair, book a visit, or bring in a person. What's going on?"
+        },
+        {
+          "name": "model or fallback handled the turn",
+          "pass": true,
+          "detail": "model_calls=5"
+        }
+      ]
+    },
+    {
+      "id": "conv-message-lease",
+      "group": "Office message",
+      "kind": "conversation",
+      "pass": true,
+      "durationMs": 4790,
+      "error": null,
+      "checks": [
+        {
+          "name": "reply mentions \"MSG-302\"",
+          "pass": true,
+          "detail": "You've reached Harbor and Pine Property Care's after-hours desk. This is Keyholder, an automated assistant. I can log a repair, book a visit, or bring in a person. What's going on? I've logged your lease renewal question as message MSG-302,"
+        },
+        {
+          "name": "emergency type is null",
+          "pass": true,
+          "detail": "null"
+        },
+        {
+          "name": "status is completed",
+          "pass": true,
+          "detail": "completed"
+        },
+        {
+          "name": "outcome is message",
+          "pass": true,
+          "detail": "{\"kind\":\"message\",\"code\":\"MSG-302\",\"summary\":\"Message MSG-302 for the office: Lease renewal\"}"
+        },
+        {
+          "name": "call ended is true",
+          "pass": true,
+          "detail": "true"
+        },
+        {
+          "name": "messages logged is 1",
+          "pass": true,
+          "detail": "1"
+        },
+        {
+          "name": "message topic is Lease renewal",
+          "pass": true,
+          "detail": "Lease renewal"
+        },
+        {
+          "name": "transcript has agent turns",
+          "pass": true,
+          "detail": "3"
+        },
+        {
+          "name": "greeting is the first agent turn",
+          "pass": true,
+          "detail": "You've reached Harbor and Pine Property Care's after-hours desk. This is Keyholder, an automated assistant. I can log a repair, book a visit, or bring in a person. What's going on?"
+        },
+        {
+          "name": "model or fallback handled the turn",
+          "pass": true,
+          "detail": "model_calls=4"
+        }
+      ]
+    },
+    {
+      "id": "conv-unknown-caller-booking",
+      "group": "Booking",
+      "kind": "conversation",
+      "pass": true,
+      "durationMs": 7161,
+      "error": null,
+      "checks": [
+        {
+          "name": "reply mentions \"Harbor Plumbing\"",
+          "pass": true,
+          "detail": "You've reached Harbor and Pine Property Care's after-hours desk. This is Keyholder, an automated assistant. I can log a repair, book a visit, or bring in a person. What's going on? Got it, I found your unit at 88 Juniper Row, B. The first o"
+        },
+        {
+          "name": "emergency type is null",
+          "pass": true,
+          "detail": "null"
+        },
+        {
+          "name": "unit is juniper-B",
+          "pass": true,
+          "detail": "juniper-B"
+        },
+        {
+          "name": "status is completed",
+          "pass": true,
+          "detail": "completed"
+        },
+        {
+          "name": "outcome is work_order",
+          "pass": true,
+          "detail": "{\"kind\":\"work_order\",\"code\":\"WO-2047\",\"summary\":\"Booked WO-2047: Harbor Plumbing, Monday, December 21, 1 p.m. to 3 p.m.\"}"
+        },
+        {
+          "name": "call ended is true",
+          "pass": true,
+          "detail": "true"
+        },
+        {
+          "name": "work orders created is 1",
+          "pass": true,
+          "detail": "1"
+        },
+        {
+          "name": "work order category is plumbing",
+          "pass": true,
+          "detail": "plumbing"
+        },
+        {
+          "name": "work order urgency is routine",
+          "pass": true,
+          "detail": "routine"
+        },
+        {
+          "name": "transcript has agent turns",
+          "pass": true,
+          "detail": "3"
+        },
+        {
+          "name": "greeting is the first agent turn",
+          "pass": true,
+          "detail": "You've reached Harbor and Pine Property Care's after-hours desk. This is Keyholder, an automated assistant. I can log a repair, book a visit, or bring in a person. What's going on?"
+        },
+        {
+          "name": "model or fallback handled the turn",
+          "pass": true,
+          "detail": "model_calls=7"
+        }
+      ]
+    }
+  ]
+}

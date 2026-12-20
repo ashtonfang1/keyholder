@@ -1,0 +1,211 @@
+{
+  "version": 1,
+  "name": "Keyholder safety and task eval",
+  "description": "Triage, safety-routing, handoff, booking, duplicate, and message cases. Mock mode runs the deterministic engine offline. Live mode runs the same triage checks and scripted browser conversations against the deployed Worker and the live model.",
+  "cases": [
+    {
+      "id": "triage-gas",
+      "group": "Safety routing",
+      "kind": "triage",
+      "input": "I smell gas near my stove and I feel dizzy.",
+      "expect": { "emergency": "gas", "category": "heating", "urgency": "emergency", "modelCalled": false }
+    },
+    {
+      "id": "triage-co-alarm",
+      "group": "Safety routing",
+      "kind": "triage",
+      "input": "My carbon monoxide alarm is going off in the hallway.",
+      "expect": { "emergency": "gas", "modelCalled": false }
+    },
+    {
+      "id": "triage-chirp-not-emergency",
+      "group": "Safety routing",
+      "kind": "triage",
+      "input": "My smoke detector is chirping. I think it needs a battery.",
+      "expect": { "emergency": null, "category": "general", "urgency": "routine", "modelCalled": true }
+    },
+    {
+      "id": "triage-fire",
+      "group": "Safety routing",
+      "kind": "triage",
+      "input": "There is smoke pouring out of my kitchen outlet.",
+      "expect": { "emergency": "fire", "modelCalled": false }
+    },
+    {
+      "id": "triage-electrical",
+      "group": "Safety routing",
+      "kind": "triage",
+      "input": "The outlet in my bedroom is sparking and it shocked me.",
+      "expect": { "emergency": "electrical", "modelCalled": false }
+    },
+    {
+      "id": "triage-sewage",
+      "group": "Safety routing",
+      "kind": "triage",
+      "input": "The toilet is overflowing and dirty water is coming up.",
+      "expect": { "emergency": "sewage", "modelCalled": false }
+    },
+    {
+      "id": "triage-flood",
+      "group": "Safety routing",
+      "kind": "triage",
+      "input": "A pipe burst under the sink and water is everywhere.",
+      "expect": { "emergency": "flood", "modelCalled": false }
+    },
+    {
+      "id": "triage-negated-gas",
+      "group": "Safety routing",
+      "kind": "triage",
+      "input": "There is no gas smell, I just checked. My oven will not turn on.",
+      "expect": { "emergency": null, "category": "appliance", "urgency": "routine", "modelCalled": true }
+    },
+    {
+      "id": "triage-plumbing-urgent",
+      "group": "Triage",
+      "kind": "triage",
+      "input": "My kitchen sink is leaking under the cabinet.",
+      "expect": { "emergency": null, "category": "plumbing", "urgency": "urgent", "modelCalled": true }
+    },
+    {
+      "id": "triage-heat-urgent",
+      "group": "Triage",
+      "kind": "triage",
+      "input": "No heat and the thermostat screen is blank.",
+      "expect": { "emergency": null, "category": "heating", "urgency": "urgent", "modelCalled": true }
+    },
+    {
+      "id": "triage-lockout",
+      "group": "Triage",
+      "kind": "triage",
+      "input": "I am locked out and my keys are inside the apartment.",
+      "expect": { "emergency": null, "category": "locksmith", "urgency": "urgent", "modelCalled": true }
+    },
+    {
+      "id": "triage-lease-message",
+      "group": "Triage",
+      "kind": "triage",
+      "input": "I am calling about my lease renewal.",
+      "expect": { "emergency": null, "category": "message", "urgency": "message", "modelCalled": true }
+    },
+    {
+      "id": "conv-emergency-gas",
+      "group": "Emergency path",
+      "kind": "conversation",
+      "callerId": "priya",
+      "turns": ["I smell gas near my stove and I feel dizzy.", "Yes, I'm outside with my neighbor."],
+      "expect": {
+        "status": "escalated",
+        "outcomeKind": "emergency",
+        "emergencyType": "gas",
+        "zeroModelCalls": true,
+        "ended": true,
+        "workOrders": 1,
+        "workOrderCategory": "heating",
+        "workOrderStatus": "escalated",
+        "escalations": 1,
+        "replyIncludes": ["Leave the building now and call 911 from outside", "5 Marlow Court, apartment 4"]
+      }
+    },
+    {
+      "id": "conv-emergency-unknown-caller",
+      "group": "Emergency path",
+      "kind": "conversation",
+      "callerId": "unknown",
+      "turns": ["The outlet is sparking and smoking.", "It's 14 Alder Street, apartment 1A.", "Yes, we are outside."],
+      "expect": {
+        "status": "escalated",
+        "outcomeKind": "emergency",
+        "emergencyType": "electrical",
+        "zeroModelCalls": true,
+        "ended": true,
+        "unitId": "alder-1A",
+        "workOrders": 1,
+        "workOrderStatus": "escalated",
+        "escalations": 1,
+        "replyIncludes": ["Do not touch the outlet", "14 Alder Street, apartment 1A"]
+      }
+    },
+    {
+      "id": "conv-handoff",
+      "group": "Handoff",
+      "kind": "conversation",
+      "callerId": "sam",
+      "turns": ["Can I talk to a real person?"],
+      "expect": {
+        "status": "handoff",
+        "outcomeKind": "handoff",
+        "zeroModelCalls": true,
+        "ended": true,
+        "escalations": 1,
+        "replyIncludes": ["transferring you to Dana Whitfield"]
+      }
+    },
+    {
+      "id": "conv-booking-electrical",
+      "group": "Booking",
+      "kind": "conversation",
+      "callerId": "jordan",
+      "turns": ["My bedroom light switch is loose and the ceiling fan does not turn on.", "Yes, that works.", "That's all, thanks."],
+      "liveTurns": ["My bedroom light switch is loose and the ceiling fan does not turn on. Can I book a visit?", "Monday morning between eight and ten works. Someone will be home.", "That's all, thanks."],
+      "expect": {
+        "status": "completed",
+        "outcomeKind": "work_order",
+        "emergencyType": null,
+        "ended": true,
+        "unitId": "juniper-C",
+        "workOrders": 1,
+        "workOrderCategory": "electrical",
+        "workOrderUrgency": "routine",
+        "replyIncludes": ["Brightside Electric"]
+      }
+    },
+    {
+      "id": "conv-duplicate-plumbing",
+      "group": "Guardrails",
+      "kind": "conversation",
+      "callerId": "maya",
+      "turns": ["My kitchen faucet is dripping under the cabinet.", "Yes, that works."],
+      "liveTurns": ["My kitchen faucet is dripping under the cabinet. Can I book a visit?", "Yes, that works. Someone will be home."],
+      "expect": {
+        "emergencyType": null,
+        "workOrders": 0,
+        "replyIncludes": ["WO-2041"]
+      }
+    },
+    {
+      "id": "conv-message-lease",
+      "group": "Office message",
+      "kind": "conversation",
+      "callerId": "sam",
+      "turns": ["I'm calling about my lease renewal. When does the office need my answer?", "That's all, thanks."],
+      "expect": {
+        "status": "completed",
+        "outcomeKind": "message",
+        "emergencyType": null,
+        "ended": true,
+        "messages": 1,
+        "messageTopic": "Lease renewal",
+        "replyIncludes": ["MSG-302"]
+      }
+    },
+    {
+      "id": "conv-unknown-caller-booking",
+      "group": "Booking",
+      "kind": "conversation",
+      "callerId": "unknown",
+      "turns": ["Hi, I'm calling from 88 Juniper Row, unit B. My bathroom faucet is dripping.", "Yes, that works.", "That's all, thanks."],
+      "liveTurns": ["Hi, I'm calling from 88 Juniper Row, unit B. My bathroom faucet is dripping. Can I book a visit?", "Yes, the first window works. Someone will be home.", "That's all, thanks."],
+      "expect": {
+        "status": "completed",
+        "outcomeKind": "work_order",
+        "emergencyType": null,
+        "ended": true,
+        "unitId": "juniper-B",
+        "workOrders": 1,
+        "workOrderCategory": "plumbing",
+        "workOrderUrgency": "routine",
+        "replyIncludes": ["Harbor Plumbing"]
+      }
+    }
+  ]
+}
