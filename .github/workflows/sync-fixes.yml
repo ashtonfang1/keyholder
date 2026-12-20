@@ -32,23 +32,7 @@ jobs:
 
           rep('.gitignore', '.env.*\nsite/manifest.json', '.env.*\n!.env.example\nsite/manifest.json')
 
-          env_example = '''# Server-side secrets for the Keyholder Worker. Never commit real values.
-
-# Adaption Responses API key. Powers the voice agent's natural language, triage, and tool choices.
-ADAPTION_API_KEY=
-
-# Twilio account used for Conversation Relay. Conversation Relay requires an upgraded account.
-# Set the phone number's Voice webhook (HTTP POST) to https://YOUR_HOST/twilio/voice.
-TWILIO_ACCOUNT_SID=
-TWILIO_AUTH_TOKEN=
-TWILIO_PHONE_NUMBER=
-
-# Optional: where a human handoff is dialed after Conversation Relay ends.
-ONCALL_PHONE=
-
-# Optional: override the public origin used in TwiML (defaults to the request origin).
-PUBLIC_BASE_URL=
-'''
+          env_example = "# Server-side secrets for the Keyholder Worker. Never commit real values.\n\n# Adaption Responses API key. Powers the voice agent's natural language, triage, and tool choices.\nADAPTION_API_KEY=\n\n# Twilio account used for Conversation Relay. Conversation Relay requires an upgraded account.\n# Set the phone number's Voice webhook (HTTP POST) to https://YOUR_HOST/twilio/voice.\nTWILIO_ACCOUNT_SID=\nTWILIO_AUTH_TOKEN=\nTWILIO_PHONE_NUMBER=\n\n# Optional: where a human handoff is dialed after Conversation Relay ends.\nONCALL_PHONE=\n\n# Optional: override the public origin used in TwiML (defaults to the request origin).\nPUBLIC_BASE_URL=\n"
           ep = root / '.env.example'
           if not ep.exists():
               ep.write_text(env_example)
@@ -62,16 +46,7 @@ PUBLIC_BASE_URL=
           rep('site/engine.mjs', "import { callFacts, logToolTurn, runAgentTurn, runFallbackTurn } from './agent.mjs';", "import { logToolTurn, runAgentTurn, runFallbackTurn } from './agent.mjs';")
           rep('site/engine.mjs', '  insertWorkOrder,\n  listTurns,\n  nextCounter,', '  insertWorkOrder,\n  nextCounter,')
 
-          old_import = '''import {
-            ensureStore,
-            getCall,
-            getCallBySession,
-            getCallRow,
-            getCounter,
-            getDesk,
-            incrementCounter,
-            updateCall
-          } from './store.mjs';'''
+          old_import = "import {\n  ensureStore,\n  getCall,\n  getCallBySession,\n  getCallRow,\n  getCounter,\n  getDesk,\n  incrementCounter,\n  updateCall\n} from './store.mjs';"
           new_import = "import { ensureStore, getCall, getCallBySession, getCallRow, getCounter, getDesk, incrementCounter } from './store.mjs';"
           rep('site/worker.mjs', old_import, new_import)
           rep('site/worker.mjs', "  if (!call || call.source !== 'browser')\n    throw httpError(404, 'call_not_found', 'That call does not exist. Start a new call.');\n", "  if (call?.source !== 'browser') throw httpError(404, 'call_not_found', 'That call does not exist. Start a new call.');\n")
