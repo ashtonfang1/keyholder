@@ -1,0 +1,91 @@
+name: One-time sync
+on:
+  push:
+    paths:
+      - .github/workflows/sync-fixes.yml
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Apply audit fixes
+        run: |
+          python3 - <<'PY'
+          import pathlib, sys
+          root = pathlib.Path('.')
+
+          def rep(path, old, new):
+              p = root / path
+              s = p.read_text()
+              if new in s and old not in s:
+                  print('already applied', path)
+                  return
+              if old not in s:
+                  print('MISSING in', path, repr(old[:70]))
+                  sys.exit(1)
+              p.write_text(s.replace(old, new, 1))
+              print('patched', path)
+
+          rep('.gitignore', '.env.*\nsite/manifest.json', '.env.*\n!.env.example\nsite/manifest.json')
+
+          env_example = '''# Server-side secrets for the Keyholder Worker. Never commit real values.
+
+# Adaption Responses API key. Powers the voice agent's natural language, triage, and tool choices.
+ADAPTION_API_KEY=
+
+# Twilio account used for Conversation Relay. Conversation Relay requires an upgraded account.
+# Set the phone number's Voice webhook (HTTP POST) to https://YOUR_HOST/twilio/voice.
+TWILIO_ACCOUNT_SID=
+TWILIO_AUTH_TOKEN=
+TWILIO_PHONE_NUMBER=
+
+# Optional: where a human handoff is dialed after Conversation Relay ends.
+ONCALL_PHONE=
+
+# Optional: override the public origin used in TwiML (defaults to the request origin).
+PUBLIC_BASE_URL=
+'''
+          ep = root / '.env.example'
+          if not ep.exists():
+              ep.write_text(env_example)
+              print('created .env.example')
+
+          rep('README.md', 'but a live carrier call was not placed.\n', 'but a live carrier call was not placed. `TWILIO_AUTH_TOKEN` in this demo is a generated signing secret for those checks, not a Twilio account token.\n')
+          rep('README.md', 'the same value is used by the smoke test.\n', 'the same value is used by the smoke test. In the public demo it holds a generated signing secret, not a Twilio account token.\n')
+
+          rep('src/views/GuardrailsView.tsx', '                No Twilio account, auth token, or phone number is attached here, so there is no public number to call.\n', '                No Twilio account, Twilio auth token, or phone number is attached here, so there is no public number to\n                call. A generated signing secret lets the relay endpoints verify signed requests in this demo.\n')
+
+          rep('site/engine.mjs', "import { callFacts, logToolTurn, runAgentTurn, runFallbackTurn } from './agent.mjs';", "import { logToolTurn, runAgentTurn, runFallbackTurn } from './agent.mjs';")
+          rep('site/engine.mjs', '  insertWorkOrder,\n  listTurns,\n  nextCounter,', '  insertWorkOrder,\n  nextCounter,')
+
+          old_import = '''import {
+            ensureStore,
+            getCall,
+            getCallBySession,
+            getCallRow,
+            getCounter,
+            getDesk,
+            incrementCounter,
+            updateCall
+          } from './store.mjs';'''
+          new_import = "import { ensureStore, getCall, getCallBySession, getCallRow, getCounter, getDesk, incrementCounter } from './store.mjs';"
+          rep('site/worker.mjs', old_import, new_import)
+          rep('site/worker.mjs', "  if (!call || call.source !== 'browser')\n    throw httpError(404, 'call_not_found', 'That call does not exist. Start a new call.');\n", "  if (call?.source !== 'browser') throw httpError(404, 'call_not_found', 'That call does not exist. Start a new call.');\n")
+          rep('site/worker.mjs', "  if (!call || call.source !== 'browser') throw httpError(404, 'call_not_found', 'That call does not exist.');\n", "  if (call?.source !== 'browser') throw httpError(404, 'call_not_found', 'That call does not exist.');\n")
+          rep('site/worker.mjs', 'function relayUpgrade(env, request) {', 'function relayUpgrade(env, _request) {')
+          rep('site/worker.mjs', "          if (!row || row.status !== 'in_progress') return;\n", "          if (row?.status !== 'in_progress') return;\n")
+
+          rep('scripts/relay-smoke.mjs', "import { createHash, createHmac, randomBytes } from 'node:crypto';", "import { createHmac, randomBytes } from 'node:crypto';")
+
+          rep('tests/core.test.mjs', "  const data = url + 'CallSidCA1234567890ABCDECaller+12349013030Digits1234From+12349013030To+18005551212';\n", "  const data = `${url}CallSidCA1234567890ABCDECaller+12349013030Digits1234From+12349013030To+18005551212`;\n")
+          PY
+          git config user.name "ashtonfang1"
+          git config user.email "ashtonfang1@users.noreply.github.com"
+          git add -A
+          git rm -q .github/workflows/sync-fixes.yml
+          git commit -m "Fix local setup docs and align Twilio signing-secret wording"
+          git push origin HEAD:main
