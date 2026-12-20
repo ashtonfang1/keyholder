@@ -1,0 +1,49 @@
+name: Import Keyholder source snapshot
+
+on:
+  push:
+    paths:
+      - .github/workflows/import-source.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Skip when source already exists
+        id: check
+        run: |
+          if [ -f package.json ] && [ -f site/worker.mjs ]; then
+            echo "have=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "have=0" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Download and verify source snapshot
+        if: steps.check.outputs.have == '0'
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 --retry-delay 2 "https://keyholder-06wivt-preview.freebuff.site/keyholder-source.tar.gz" -o /tmp/keyholder-source.tar.gz
+          echo "40405b2bdbafd2c8feec8de6a2de7e885ade97bc6502203e33ad654d88327af5  /tmp/keyholder-source.tar.gz" | sha256sum -c -
+          mkdir -p /tmp/keyholder-src
+          tar -xzf /tmp/keyholder-source.tar.gz -C /tmp/keyholder-src
+          cp -a /tmp/keyholder-src/. .
+          rm -f .github/workflows/import-source.yml
+
+      - name: Commit the imported snapshot
+        if: steps.check.outputs.have == '0'
+        run: |
+          set -euo pipefail
+          git config user.name "ashtonfang1"
+          git config user.email "ashtonfang1@users.noreply.github.com"
+          git add -A
+          git commit -m "Add Keyholder source, docs, screenshots, and demo video"
+          git push origin HEAD:main
