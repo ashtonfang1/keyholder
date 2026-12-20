@@ -627,7 +627,8 @@ export function GuardrailsView({ meta }: { meta: Meta }) {
             </h3>
             <ul>
               <li>
-                No Twilio account, auth token, or phone number is attached here, so there is no public number to call.
+                No Twilio account, Twilio auth token, or phone number is attached here, so there is no public number to
+                call. A generated signing secret lets the relay endpoints verify signed requests in this demo.
               </li>
               <li>
                 No live carrier call was placed end to end from this deployment. The relay path is implemented and

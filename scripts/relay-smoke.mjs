@@ -3,7 +3,7 @@
 //   node scripts/relay-smoke.mjs --base https://keyholder.example --token-file ../.secrets/keyholder-twilio-relay-token.txt --scenario handoff
 // The auth token is read from TWILIO_AUTH_TOKEN, --token-file, or project/.dev.vars. It is never printed.
 
-import { createHash, createHmac, randomBytes } from 'node:crypto';
+import { createHmac, randomBytes } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import net from 'node:net';
 import { dirname, resolve } from 'node:path';

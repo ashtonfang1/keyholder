@@ -1,7 +1,7 @@
 // Call session engine. Shared by the browser call console (HTTP turns) and Twilio Conversation Relay
 // (WebSocket). Emergencies and handoff requests are handled in code with zero model calls.
 
-import { callFacts, logToolTurn, runAgentTurn, runFallbackTurn } from './agent.mjs';
+import { logToolTurn, runAgentTurn, runFallbackTurn } from './agent.mjs';
 import { findTenantByPhone, firstName, GREETING, LIMITS, ONCALL, PRODUCT, SAFETY_SCRIPTS, unitLabel } from './kb.mjs';
 import {
   addTurn,
@@ -11,7 +11,6 @@ import {
   getCallRow,
   insertEscalation,
   insertWorkOrder,
-  listTurns,
   nextCounter,
   updateCall,
   updateEscalation

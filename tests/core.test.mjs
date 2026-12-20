@@ -887,7 +887,7 @@ test('Twilio signatures match HMAC-SHA1 and the WebSocket signs the wss URL', as
     From: '+12349013030',
     To: '+18005551212'
   };
-  const data = url + 'CallSidCA1234567890ABCDECaller+12349013030Digits1234From+12349013030To+18005551212';
+  const data = `${url}CallSidCA1234567890ABCDECaller+12349013030Digits1234From+12349013030To+18005551212`;
   const expected = createHmac('sha1', authToken).update(data, 'utf8').digest('base64');
   const computed = await computeTwilioSignature({ authToken, url, params });
   assert.equal(computed, expected);

@@ -15,16 +15,7 @@ import {
   TRADES,
   unitLabel
 } from './kb.mjs';
-import {
-  ensureStore,
-  getCall,
-  getCallBySession,
-  getCallRow,
-  getCounter,
-  getDesk,
-  incrementCounter,
-  updateCall
-} from './store.mjs';
+import { ensureStore, getCall, getCallBySession, getCallRow, getCounter, getDesk, incrementCounter } from './store.mjs';
 import { classify, speakable } from './triage.mjs';
 import {
   buildHandoffTwiML,
@@ -208,8 +199,7 @@ async function handleTurn(request, env) {
   await ensureStore(env);
   const db = env.DB;
   const call = await getCallBySession(db, body.sessionId);
-  if (!call || call.source !== 'browser')
-    throw httpError(404, 'call_not_found', 'That call does not exist. Start a new call.');
+  if (call?.source !== 'browser') throw httpError(404, 'call_not_found', 'That call does not exist. Start a new call.');
   if (call.status !== 'in_progress') {
     return jsonResponse({
       reply: 'This call has ended. Start a new call to talk to Keyholder again.',
@@ -233,7 +223,7 @@ async function handleEnd(request, env) {
   if (!validSessionId(body.sessionId)) throw httpError(400, 'invalid_session', 'That call session is not valid.');
   await ensureStore(env);
   const call = await getCallBySession(env.DB, body.sessionId);
-  if (!call || call.source !== 'browser') throw httpError(404, 'call_not_found', 'That call does not exist.');
+  if (call?.source !== 'browser') throw httpError(404, 'call_not_found', 'That call does not exist.');
   const detail = await endCallManually({ db: env.DB, callId: call.id, now: new Date() });
   return jsonResponse({ ended: true, call: detail });
 }
@@ -303,7 +293,7 @@ function estimateSpeechMs(text) {
   return Math.min(14000, Math.max(1100, words * 420 + 700));
 }
 
-function relayUpgrade(env, request) {
+function relayUpgrade(env, _request) {
   const pair = new WebSocketPair();
   const client = pair[0];
   const server = pair[1];
@@ -382,7 +372,7 @@ function relayUpgrade(env, request) {
         if (ctx.closed || !ctx.callId) return;
         try {
           const row = await getCallRow(env.DB, ctx.callId);
-          if (!row || row.status !== 'in_progress') return;
+          if (row?.status !== 'in_progress') return;
           const session = row.state ?? {};
           const closing = 'I will let you go for now. If you still need help, please call back. Goodbye.';
           session.endRequested = true;

@@ -40,7 +40,7 @@ Built for the [Twilio Voice AI Hackathon](https://twilio.devpost.com/), Track 1:
 
 **Not connected in this build**
 
-- **No Twilio phone number is attached, so there is no dial-in number.** A Twilio Conversation Relay trial account cannot use the relay, and no Twilio account credentials were available for this build. The relay endpoints are deployed, signature-checked, and tested with signed requests and a signed WebSocket handshake, but a live carrier call was not placed.
+- **No Twilio phone number is attached, so there is no dial-in number.** A Twilio Conversation Relay trial account cannot use the relay, and no Twilio account credentials were available for this build. The relay endpoints are deployed, signature-checked, and tested with signed requests and a signed WebSocket handshake, but a live carrier call was not placed. `TWILIO_AUTH_TOKEN` in this demo is a generated signing secret for those checks, not a Twilio account token.
 - The handoff callback returns a dial instruction only when `ONCALL_PHONE` is set. It is not set in the public demo.
 
 The Guardrails page shows this same split in the app.
@@ -140,7 +140,7 @@ npm run dev                 # builds the app and starts Wrangler on http://local
 
 Open `http://localhost:8787`. The first API request creates the D1 tables and seeds the demo board. `.dev.vars` is gitignored; never commit it.
 
-`ADAPTION_API_KEY` enables live model turns. Without it, every non-emergency turn uses the deterministic fallback and says so. `TWILIO_AUTH_TOKEN` enables the relay endpoints; the same value is used by the smoke test.
+`ADAPTION_API_KEY` enables live model turns. Without it, every non-emergency turn uses the deterministic fallback and says so. `TWILIO_AUTH_TOKEN` enables the relay endpoints; the same value is used by the smoke test. In the public demo it holds a generated signing secret, not a Twilio account token.
 
 ```bash
 npm test           # 24 unit tests, no network
