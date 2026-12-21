@@ -6,7 +6,7 @@ Keyholder is a working voice agent for a property management after-hours line. I
 
 Live app: [keyholder-06wivt.freebuff.site](https://keyholder-06wivt.freebuff.site)
 
-Demo video: [YouTube (Unlisted, 1440p)](https://youtu.be/ITEZFenUeyM) and [demo/keyholder-demo.mp4](demo/keyholder-demo.mp4) in this repository (720p MP4).
+Demo video: [YouTube (Unlisted, 1440p)](https://youtu.be/sgY3NfzyhrI) and [demo/keyholder-demo.mp4](demo/keyholder-demo.mp4) in this repository (720p MP4).
 
 Built for the [Twilio Voice AI Hackathon](https://twilio.devpost.com/), Track 1: Voice AI Agent.
 
