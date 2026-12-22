@@ -126,7 +126,7 @@ export function useSpeech(): SpeechController {
     (onFinal: (text: string) => void) => {
       const Ctor = getRecognitionCtor();
       if (!sttSupported || !Ctor) {
-        setVoiceError('Voice input is not available in this browser. Type what the caller says instead.');
+        setVoiceError('Voice input unavailable');
         return;
       }
       if (recognitionRef.current) {
@@ -161,14 +161,14 @@ export function useSpeech(): SpeechController {
       };
       recognition.onerror = (event: any) => {
         const messages: Record<string, string> = {
-          'not-allowed': 'Microphone access was blocked. Type what the caller says instead.',
-          'service-not-allowed': 'Microphone access is not allowed here. Type what the caller says instead.',
-          'no-speech': 'I did not hear anything. Try the microphone again or type instead.',
-          'audio-capture': 'No microphone was found. Type what the caller says instead.',
-          network: 'Speech recognition needs a network connection. Type instead.',
+          'not-allowed': 'Microphone blocked',
+          'service-not-allowed': 'Microphone blocked',
+          'no-speech': 'No speech heard',
+          'audio-capture': 'No microphone found',
+          network: 'Speech needs network',
           aborted: ''
         };
-        const message = messages[event.error] ?? 'Voice input had a problem. Type instead.';
+        const message = messages[event.error] ?? 'Voice input failed';
         if (message) setVoiceError(message);
         setListening(false);
         recognitionRef.current = null;
@@ -192,7 +192,7 @@ export function useSpeech(): SpeechController {
       } catch {
         recognitionRef.current = null;
         setListening(false);
-        setVoiceError('Voice input could not start. Try again or type instead.');
+        setVoiceError('Voice input failed');
       }
     },
     [sttSupported]
