@@ -176,7 +176,8 @@ test('slot candidates are deterministic and respect trade urgency', () => {
   assert.equal(candidateSlots('nope', 'urgent', NOW).error, 'unknown_category');
 });
 
-test('store seeds a labeled demo portfolio and advances counters', async () => {
+test('store seeds a labeled demo portfolio and advances counters', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: NOW });
   const db = createTestDb();
   await ensureStore({ DB: db });
   const desk = await getDesk(db);
@@ -193,7 +194,8 @@ test('store seeds a labeled demo portfolio and advances counters', async () => {
   assert.ok(detail.turns.length >= 6);
 });
 
-test('tools enforce offered slots, duplicates, and booking races', async () => {
+test('tools enforce offered slots, duplicates, and booking races', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: NOW });
   const db = createTestDb();
   await ensureStore({ DB: db });
   const session = { unitId: 'marlow-2', source: 'browser', offeredSlots: [] };
@@ -341,7 +343,8 @@ test('a phone lookup maps fictional numbers to tenants', () => {
   assert.equal(findTenantByPhone('+15550109999'), null);
 });
 
-test('emergency path uses fixed scripts, pages on-call, and makes zero model calls', async () => {
+test('emergency path uses fixed scripts, pages on-call, and makes zero model calls', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: NOW });
   const db = createTestDb();
   await ensureStore({ DB: db });
   const model = spyModel(() => {
@@ -391,7 +394,8 @@ test('emergency path uses fixed scripts, pages on-call, and makes zero model cal
   assert.equal(detail.turns.filter((turn) => turn.role === 'agent').length, 3);
 });
 
-test('emergency path with an unknown caller asks for the address, then pages with it', async () => {
+test('emergency path with an unknown caller asks for the address, then pages with it', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: NOW });
   const db = createTestDb();
   await ensureStore({ DB: db });
   const model = spyModel(() => {
@@ -437,7 +441,8 @@ test('emergency path with an unknown caller asks for the address, then pages wit
   assert.equal(model.calls.length, 0);
 });
 
-test('asking for a person hands off in code with zero model calls', async () => {
+test('asking for a person hands off in code with zero model calls', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: NOW });
   const db = createTestDb();
   await ensureStore({ DB: db });
   const model = spyModel(() => {
@@ -469,7 +474,8 @@ test('asking for a person hands off in code with zero model calls', async () => 
   assert.equal(detail.escalations[0].emergency_type, null);
 });
 
-test('deterministic fallback books a routine plumbing visit end to end', async () => {
+test('deterministic fallback books a routine plumbing visit end to end', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: NOW });
   const db = createTestDb();
   await ensureStore({ DB: db });
   const started = await startCall({
@@ -519,7 +525,8 @@ test('deterministic fallback books a routine plumbing visit end to end', async (
   assert.equal(detail.turns.filter((turn) => turn.role === 'tool').length, 2);
 });
 
-test('deterministic fallback handles urgent heat, messages, and alternate slots', async () => {
+test('deterministic fallback handles urgent heat, messages, and alternate slots', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: NOW });
   const db = createTestDb();
   await ensureStore({ DB: db });
   const heat = await startCall({
@@ -597,7 +604,8 @@ test('deterministic fallback handles urgent heat, messages, and alternate slots'
   assert.match(leakDetail.workOrders[0].slot_label, /Tuesday, December 22, 8 a\.m\. to 10 a\.m\./);
 });
 
-test('a reply with an invented work order is blocked and replaced by the fallback', async () => {
+test('a reply with an invented work order is blocked and replaced by the fallback', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: NOW });
   const db = createTestDb();
   await ensureStore({ DB: db });
   const model = spyModel(() => ({
@@ -629,7 +637,8 @@ test('a reply with an invented work order is blocked and replaced by the fallbac
   assert.equal(detail.workOrders.length, 0);
 });
 
-test('a refused duplicate cites the real existing work order without allowing a new booking claim', async () => {
+test('a refused duplicate cites the real existing work order without allowing a new booking claim', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: NOW });
   const db = createTestDb();
   await ensureStore({ DB: db });
   const model = spyModel(({ input }, callNumber) => {
@@ -725,7 +734,8 @@ test('a refused duplicate cites the real existing work order without allowing a 
   );
 });
 
-test('the model tool loop executes find_slots then returns a checked reply', async () => {
+test('the model tool loop executes find_slots then returns a checked reply', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: NOW });
   const db = createTestDb();
   await ensureStore({ DB: db });
   const model = spyModel(({ input }, callNumber) => {
@@ -774,7 +784,8 @@ test('the model tool loop executes find_slots then returns a checked reply', asy
   assert.ok(detail.turns.some((turn) => turn.role === 'tool' && turn.tool === 'find_slots'));
 });
 
-test('the model handoff reply is checked and ends the call as a handoff', async () => {
+test('the model handoff reply is checked and ends the call as a handoff', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: NOW });
   const db = createTestDb();
   await ensureStore({ DB: db });
   const model = spyModel(({ input }, callNumber) => {
@@ -827,7 +838,8 @@ test('caller text redacts long numbers and SSNs before storing or prompting', ()
   assert.equal(cleanCallerText('Work order WO-2045 for apartment 2B.'), 'Work order WO-2045 for apartment 2B.');
 });
 
-test('demo call limits cap browser calls and long calls are summarized into a message', async () => {
+test('demo call limits cap browser calls and long calls are summarized into a message', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: NOW });
   const db = createTestDb();
   await ensureStore({ DB: db });
   const started = await startCall({
@@ -921,7 +933,8 @@ test('speech splitting keeps chunks short and applies speakable text', () => {
   assert.ok(chunks.join(' ').toLowerCase().includes('work order 2 0 4 5'));
 });
 
-test('browser turn budget counters allow only the configured number of model turns per day', async () => {
+test('browser turn budget counters allow only the configured number of model turns per day', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: NOW });
   const db = createTestDb();
   await ensureStore({ DB: db });
   assert.equal(await getCounter(db, 'model_turns:2026-12-20'), 0);
