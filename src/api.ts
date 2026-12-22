@@ -20,7 +20,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       headers: { 'Content-Type': 'application/json', ...(init?.headers ?? {}) }
     });
   } catch {
-    throw new ApiError('Could not reach the desk server. Check your connection and try again.', 0, 'network');
+    throw new ApiError('Desk server unreachable.', 0, 'network');
   }
   const raw = await response.text();
   let data: unknown = null;
@@ -33,11 +33,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   }
   if (!response.ok) {
     const body = (data ?? {}) as { message?: string; error?: string };
-    throw new ApiError(
-      body.message ?? `Request failed with status ${response.status}.`,
-      response.status,
-      body.error ?? 'http_error'
-    );
+    throw new ApiError(body.message ?? `Error ${response.status}`, response.status, body.error ?? 'http_error');
   }
   return data as T;
 }

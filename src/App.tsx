@@ -33,7 +33,7 @@ export default function App() {
       setDesk(data);
       setError(null);
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'Could not load the dispatch board.');
+      setError(caught instanceof Error ? caught.message : 'Board did not load.');
     } finally {
       setLoading(false);
     }
@@ -60,8 +60,8 @@ export default function App() {
       route.view === 'call'
         ? 'Call console · Keyholder'
         : route.view === 'guardrails'
-          ? 'Guardrails and Twilio setup · Keyholder'
-          : 'Keyholder: The after-hours phone desk that turns tenant calls into work orders.';
+          ? 'Guardrails · Keyholder'
+          : 'Keyholder · after-hours desk';
   }, [route.view]);
 
   const meta = desk?.meta ?? null;
@@ -78,7 +78,6 @@ export default function App() {
             <Emblem size={38} className="brand-mark" />
             <span className="brand-text">
               <span className="brand-name">Keyholder</span>
-              <span className="brand-sub">after-hours desk</span>
             </span>
           </a>
 
@@ -99,11 +98,7 @@ export default function App() {
             <a
               className={`status-chip ${twilio?.configured ? 'status-chip--ok' : 'status-chip--warn'}`}
               href="#/guardrails"
-              title={
-                twilio?.configured
-                  ? 'A Twilio number is connected to the relay.'
-                  : 'No Twilio number is connected in this build. The browser console runs the same engine.'
-              }
+              title={twilio?.configured ? 'Twilio connected' : 'Browser demo. No phone number.'}
             >
               <span className="status-dot" aria-hidden="true" />
               {twilio?.configured ? 'Twilio connected' : 'Browser demo'}
@@ -138,7 +133,7 @@ export default function App() {
           <section className="boot card">
             <Emblem size={52} className="brand-mark boot-mark" />
             <span className="spinner" aria-hidden="true" />
-            <p>Opening the after-hours desk…</p>
+            <p>Loading…</p>
           </section>
         ) : null}
 
@@ -147,8 +142,8 @@ export default function App() {
             <span className="boot-icon">
               <Icon name="alert" size={26} />
             </span>
-            <h1>The desk did not answer</h1>
-            <p>{error ?? 'The dispatch board could not load.'}</p>
+            <h1>Desk did not answer</h1>
+            <p>{error ?? 'Load failed.'}</p>
             <button type="button" className="btn btn--primary" onClick={() => void refresh()}>
               <Icon name="refresh" size={16} />
               Try again
@@ -161,7 +156,7 @@ export default function App() {
             {error ? (
               <output className="banner banner--warn">
                 <Icon name="alert" size={16} />
-                <span>{error} Showing the last data loaded.</span>
+                <span>{error}</span>
                 <button type="button" className="btn btn--ghost btn--xs" onClick={() => void refresh()}>
                   Retry
                 </button>
@@ -182,12 +177,9 @@ export default function App() {
             <Emblem size={22} className="brand-mark brand-mark--small" />
             <span>Keyholder</span>
           </div>
-          <p className="footer-note">
-            Synthetic demo portfolio for Harbor &amp; Pine Property Care. Every tenant, property, contractor, and call
-            is fictional.
-          </p>
+          <p className="footer-note">Demo data</p>
           <p className="footer-meta">
-            <span className="mono">qwen4-35b-a3b</span> via Adaption · Cloudflare Worker + D1 · MIT License
+            <span className="mono">qwen4-35b-a3b</span> · Worker + D1 · MIT
           </p>
         </div>
       </footer>
