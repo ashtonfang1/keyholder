@@ -9,7 +9,7 @@ function toolLabel(turn: Turn, meta: Meta): string {
 
 export function Transcript({ turns, meta, compact = false }: { turns: Turn[]; meta: Meta; compact?: boolean }) {
   if (turns.length === 0) {
-    return <p className="transcript-empty">No turns yet. The greeting appears here when the call starts.</p>;
+    return <p className="transcript-empty">No turns yet</p>;
   }
   return (
     <ol className={`transcript${compact ? ' transcript--compact' : ''}`}>

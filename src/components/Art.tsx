@@ -208,8 +208,7 @@ export function SwitchboardArt() {
           <Icon name="phone" size={15} />
         </span>
         <div>
-          <p className="float-kicker">Incoming · 9:42 p.m.</p>
-          <p className="float-title">14 Alder Street, 2B</p>
+          <p className="float-title">14 Alder Street, 2B · 9:42 p.m.</p>
         </div>
       </div>
       <div className="float-card float-card--b">
@@ -217,7 +216,6 @@ export function SwitchboardArt() {
           <Icon name="wrench" size={15} />
         </span>
         <div>
-          <p className="float-kicker">Work order booked</p>
           <p className="float-title">WO-2045 · Harbor Plumbing</p>
         </div>
       </div>
@@ -226,7 +224,6 @@ export function SwitchboardArt() {
           <Icon name="alert" size={15} />
         </span>
         <div>
-          <p className="float-kicker">Emergency scan</p>
           <p className="float-title">Gas alarm · 0 model calls</p>
         </div>
       </div>

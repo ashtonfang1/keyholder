@@ -75,7 +75,7 @@ export function CallDrawer({ callId, meta, onClose }: { callId: string; meta: Me
           {loading ? (
             <div className="drawer-state">
               <span className="spinner" aria-hidden="true" />
-              <p>Loading the transcript…</p>
+              <p>Loading…</p>
             </div>
           ) : null}
           {error ? (
@@ -94,7 +94,7 @@ export function CallDrawer({ callId, meta, onClose }: { callId: string; meta: Me
                   ) : null}
                   {call.handoff ? <span className="badge badge--warn">Handoff</span> : null}
                 </div>
-                <p className="drawer-outcome">{call.summary ?? call.outcome?.summary ?? 'No outcome recorded yet.'}</p>
+                <p className="drawer-outcome">{call.summary ?? call.outcome?.summary ?? 'No outcome yet'}</p>
                 <dl className="drawer-metrics">
                   <div>
                     <dt>Started</dt>
@@ -109,15 +109,15 @@ export function CallDrawer({ callId, meta, onClose }: { callId: string; meta: Me
                     <dd>{call.model_calls}</dd>
                   </div>
                   <div>
-                    <dt>Model cost</dt>
+                    <dt>Cost</dt>
                     <dd>{formatCost(call.cost_usd)}</dd>
                   </div>
                   <div>
-                    <dt>Last latency</dt>
+                    <dt>Latency</dt>
                     <dd>{formatLatency(call.latency_ms)}</dd>
                   </div>
                   <div>
-                    <dt>Caller phone</dt>
+                    <dt>Phone</dt>
                     <dd>{call.caller_phone ?? 'Not shared'}</dd>
                   </div>
                 </dl>
@@ -157,7 +157,7 @@ export function CallDrawer({ callId, meta, onClose }: { callId: string; meta: Me
               ) : null}
 
               <section className="drawer-transcript">
-                <h3 className="section-label">Transcript and tool calls</h3>
+                <h3 className="section-label">Transcript</h3>
                 <Transcript turns={detail.turns} meta={meta} compact />
               </section>
             </>
