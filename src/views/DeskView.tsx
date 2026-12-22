@@ -69,27 +69,18 @@ export function DeskView({ desk, meta, onRefresh }: { desk: DeskData; meta: Meta
     <div className="view view--desk">
       <section className="hero">
         <div className="hero-copy">
-          <p className="eyebrow">
-            <span className="eyebrow-dot" aria-hidden="true" />
-            Harbor &amp; Pine Property Care · after-hours desk
-          </p>
           <h1 className="hero-title">
-            The phone desk that turns tenant calls into <span className="ink-accent">booked visits.</span>
+            Tenant calls become <span className="ink-accent">booked visits.</span>
           </h1>
-          <p className="hero-lead">
-            Keyholder is a voice agent on Twilio Conversation Relay. It answers after hours, triages the problem, books
-            the right trade into a real slot, and hands emergencies to a person with a fixed script. Code owns the facts
-            and the safety paths. The model runs the conversation.
-          </p>
           <div className="hero-ctas">
             <a className="btn btn--primary btn--lg" href="#/call">
               <Icon name="phone" size={18} />
-              Try a demo call
+              Try a call
               <Icon name="arrowRight" size={17} />
             </a>
             <a className="btn btn--ghost btn--lg" href="#/guardrails">
               <Icon name="shield" size={17} />
-              See the guardrails
+              Guardrails
             </a>
           </div>
           <ul className="hero-facts" aria-label="Demo facts">
@@ -99,20 +90,17 @@ export function DeskView({ desk, meta, onRefresh }: { desk: DeskData; meta: Meta
             </li>
             <li>
               <Icon name="headset" size={15} />
-              Browser voice or text
+              Browser call
             </li>
             <li>
               <Icon name="lock" size={15} />
-              No sign-in, synthetic data
+              Demo data
             </li>
           </ul>
           {!meta.twilio.configured ? (
             <p className="hero-note">
               <Icon name="alert" size={15} />
-              <span>
-                No Twilio number is connected in this build, so there is no dial-in number. The browser call console
-                runs the same engine as the relay. <a href="#/guardrails">Setup steps</a>
-              </span>
+              <a href="#/guardrails">No phone number yet</a>
             </p>
           ) : null}
         </div>
@@ -128,9 +116,8 @@ export function DeskView({ desk, meta, onRefresh }: { desk: DeskData; meta: Meta
           </span>
           <div>
             <p className="stat-value">{stats.totalCalls}</p>
-            <p className="stat-label">Calls handled</p>
+            <p className="stat-label">Calls</p>
           </div>
-          <p className="stat-foot">{stats.callsToday} today</p>
         </div>
         <div className="stat">
           <span className="stat-icon stat-icon--ok">
@@ -140,7 +127,6 @@ export function DeskView({ desk, meta, onRefresh }: { desk: DeskData; meta: Meta
             <p className="stat-value">{stats.totalWorkOrders}</p>
             <p className="stat-label">Work orders</p>
           </div>
-          <p className="stat-foot">{stats.scheduledWorkOrders} scheduled</p>
         </div>
         <div className="stat">
           <span className="stat-icon stat-icon--danger">
@@ -148,9 +134,8 @@ export function DeskView({ desk, meta, onRefresh }: { desk: DeskData; meta: Meta
           </span>
           <div>
             <p className="stat-value">{stats.escalatedWorkOrders + stats.handoffCalls}</p>
-            <p className="stat-label">On-call pages and transfers</p>
+            <p className="stat-label">Pages &amp; transfers</p>
           </div>
-          <p className="stat-foot">{stats.emergencyCalls} emergency</p>
         </div>
         <div className="stat">
           <span className="stat-icon stat-icon--violet">
@@ -158,16 +143,14 @@ export function DeskView({ desk, meta, onRefresh }: { desk: DeskData; meta: Meta
           </span>
           <div>
             <p className="stat-value">{stats.messageCount}</p>
-            <p className="stat-label">Office messages</p>
+            <p className="stat-label">Messages</p>
           </div>
-          <p className="stat-foot">Queued for business hours</p>
         </div>
       </section>
 
       <section className="board-section" aria-labelledby="board-title">
         <div className="section-head">
           <div>
-            <p className="eyebrow">Live from D1</p>
             <h2 id="board-title" className="section-title">
               Dispatch board
             </h2>
@@ -175,7 +158,7 @@ export function DeskView({ desk, meta, onRefresh }: { desk: DeskData; meta: Meta
           <div className="section-tools">
             <span className="updated-note">
               <Icon name="clock" size={14} />
-              Updated {timeAgo(desk.serverTime)}
+              {timeAgo(desk.serverTime)}
             </span>
             <button
               type="button"
@@ -197,12 +180,9 @@ export function DeskView({ desk, meta, onRefresh }: { desk: DeskData; meta: Meta
               </span>
               <h3>Work orders</h3>
               <span className="count-pill">{desk.workOrders.length}</span>
-              <p className="lane-sub">Booked by trade into a real crew window</p>
             </header>
             <div className="lane-body">
-              {desk.workOrders.length === 0 ? (
-                <p className="lane-empty">No work orders yet. Book a repair in the call console and it lands here.</p>
-              ) : null}
+              {desk.workOrders.length === 0 ? <p className="lane-empty">No work orders</p> : null}
               {desk.workOrders.map((order) => {
                 const isNew = flash.has(`wo:${order.code}`);
                 return (
@@ -218,16 +198,13 @@ export function DeskView({ desk, meta, onRefresh }: { desk: DeskData; meta: Meta
                         {humanizeStatus(order.status)}
                       </span>
                     </div>
-                    <p className="ticket-unit">
+                    <p className="ticket-unit" title={order.summary}>
                       {order.unit_label ?? order.unit_id} · {meta.trades[order.category] ?? order.category}
                     </p>
-                    <p className="ticket-summary">{order.summary}</p>
-                    {order.access_notes ? <p className="ticket-access">Access: {order.access_notes}</p> : null}
                     <div className="ticket-foot">
                       <span className="ticket-contractor">
                         <Icon name="key" size={13} />
                         {order.contractor ?? 'On-call manager'}
-                        {order.technician ? <em> · {order.technician}</em> : null}
                       </span>
                       <span className="ticket-when">{order.slot_label ?? 'No window · paged on-call'}</span>
                     </div>
@@ -244,10 +221,9 @@ export function DeskView({ desk, meta, onRefresh }: { desk: DeskData; meta: Meta
               </span>
               <h3>On-call &amp; transfers</h3>
               <span className="count-pill">{desk.escalations.length}</span>
-              <p className="lane-sub">Emergencies and handoffs for a human</p>
             </header>
             <div className="lane-body">
-              {desk.escalations.length === 0 ? <p className="lane-empty">Nothing needs a person right now.</p> : null}
+              {desk.escalations.length === 0 ? <p className="lane-empty">Nothing pending</p> : null}
               {desk.escalations.map((escalation) => {
                 const isNew = flash.has(`esc:${escalation.id}`);
                 const isEmergency = Boolean(escalation.emergency_type);
@@ -260,17 +236,15 @@ export function DeskView({ desk, meta, onRefresh }: { desk: DeskData; meta: Meta
                       <span className="badge badge--info">{humanizeStatus(escalation.status)}</span>
                       <span className="ticket-time">{timeAgo(escalation.created_at)}</span>
                     </div>
-                    <p className="ticket-unit">{escalationTitle(escalation)}</p>
-                    <p className="ticket-unit-sub">{escalation.unit_label ?? 'Unit not given'}</p>
-                    <blockquote className="ticket-quote">{escalation.reason}</blockquote>
+                    <p className="ticket-unit" title={escalation.reason}>
+                      {escalationTitle(escalation)} · {escalation.unit_label ?? 'Unit not given'}
+                    </p>
                     <div className="ticket-foot">
                       <span className="ticket-contractor">
                         <Icon name="headset" size={13} />
-                        {humanizeStatus(escalation.status)} {escalation.on_call ?? meta.onCall.name}
+                        {escalation.on_call ?? meta.onCall.name}
                       </span>
-                      <span className="ticket-when">
-                        {isEmergency ? 'Fixed script · 0 model calls' : 'Code-owned handoff'}
-                      </span>
+                      <span className="ticket-when">{isEmergency ? '0 model calls' : 'Code handoff'}</span>
                     </div>
                   </div>
                 );
@@ -285,10 +259,9 @@ export function DeskView({ desk, meta, onRefresh }: { desk: DeskData; meta: Meta
               </span>
               <h3>Office messages</h3>
               <span className="count-pill">{desk.messages.length}</span>
-              <p className="lane-sub">Non-repair questions for the office</p>
             </header>
             <div className="lane-body">
-              {desk.messages.length === 0 ? <p className="lane-empty">No messages for the office yet.</p> : null}
+              {desk.messages.length === 0 ? <p className="lane-empty">No messages</p> : null}
               {desk.messages.map((message) => {
                 const isNew = flash.has(`msg:${message.code}`);
                 return (
@@ -298,9 +271,9 @@ export function DeskView({ desk, meta, onRefresh }: { desk: DeskData; meta: Meta
                       <span className="badge badge--info">For the office</span>
                       <span className="ticket-time">{timeAgo(message.created_at)}</span>
                     </div>
-                    <p className="ticket-unit">{message.topic}</p>
-                    <p className="ticket-unit-sub">{message.unit_label ?? 'Unit not given'}</p>
-                    <p className="ticket-summary">{message.body}</p>
+                    <p className="ticket-unit" title={message.body}>
+                      {message.topic} · {message.unit_label ?? 'Unit not given'}
+                    </p>
                   </div>
                 );
               })}
@@ -312,7 +285,6 @@ export function DeskView({ desk, meta, onRefresh }: { desk: DeskData; meta: Meta
       <section className="calls-section" aria-labelledby="calls-title">
         <div className="section-head">
           <div>
-            <p className="eyebrow">Every call leaves a trail</p>
             <h2 id="calls-title" className="section-title">
               Recent calls
             </h2>
@@ -341,7 +313,7 @@ export function DeskView({ desk, meta, onRefresh }: { desk: DeskData; meta: Meta
               </div>
               <div className="calls-caller">
                 <span className="calls-name">{call.caller_name ?? 'Unknown caller'}</span>
-                <span className="calls-unit">{call.unit_label ?? 'Unit not on file'}</span>
+                <span className="calls-unit">{call.unit_label ?? 'Unknown unit'}</span>
               </div>
               <div className="calls-outcome">
                 <span className={`badge badge--${outcomeTone(call.status)}`}>{humanizeStatus(call.status)}</span>

@@ -14,100 +14,30 @@ const SAMPLES = [
   'I have a question about my lease renewal.'
 ];
 
-const PIPELINE: { n: string; icon: IconName; title: string; copy: string }[] = [
-  {
-    n: '01',
-    icon: 'shield',
-    title: 'Screen before the model',
-    copy: 'Five emergency patterns run in code on every caller turn. A match uses a fixed script, pages the on-call manager, opens an emergency work order, and makes zero model calls.'
-  },
-  {
-    n: '02',
-    icon: 'wrench',
-    title: 'Tools write the facts',
-    copy: 'lookup_unit, find_slots, create_work_order, take_message, handoff_to_human, and end_call are the only way to change the desk. Work order codes and slots come from D1, not from the model.'
-  },
-  {
-    n: '03',
-    icon: 'search',
-    title: 'Check every reply',
-    copy: 'Each model reply is compared with the tool results from that call. Invented codes or times, unbacked bookings or pages, promises of texts, access codes, and unsafe advice get blocked.'
-  },
-  {
-    n: '04',
-    icon: 'refresh',
-    title: 'Fall back cleanly',
-    copy: 'If the key is missing, the model times out, the tool loop runs long, or a reply fails the check, a deterministic state machine takes the next step instead of guessing.'
-  },
-  {
-    n: '05',
-    icon: 'bolt',
-    title: 'Cap spend and abuse',
-    copy: 'Daily limits cover browser calls and model turns. Each call caps caller turns and each turn caps tool rounds and reply length. Model requests time out.'
-  },
-  {
-    n: '06',
-    icon: 'terminal',
-    title: 'Log every turn',
-    copy: 'Caller lines, replies, tool calls, guardrail saves, fallback notes, model calls, and cost land in D1 so the dispatch board and transcript show what really happened.'
-  }
+const PIPELINE: { n: string; icon: IconName; title: string }[] = [
+  { n: '01', icon: 'shield', title: 'Screen first' },
+  { n: '02', icon: 'wrench', title: 'Tools write facts' },
+  { n: '03', icon: 'search', title: 'Check replies' },
+  { n: '04', icon: 'refresh', title: 'Fallback' },
+  { n: '05', icon: 'bolt', title: 'Limits' },
+  { n: '06', icon: 'terminal', title: 'Audit log' }
 ];
 
-const REPLY_BLOCKS: { line: string; codes: string[]; why: string }[] = [
-  {
-    line: "You're booked for tomorrow at 8 a.m.",
-    codes: ['unbacked_booking', 'invented_time'],
-    why: 'No work order was created and no returned slot matches that window.'
-  },
-  {
-    line: 'Work order WO-9999 is scheduled.',
-    codes: ['invented_code'],
-    why: 'WO-9999 was never returned by create_work_order for this call.'
-  },
-  { line: "I've paged the on-call manager.", codes: ['unbacked_page'], why: 'No escalation row exists for this call.' },
-  {
-    line: "I'll text you the confirmation.",
-    codes: ['unsupported_notify'],
-    why: 'Keyholder has no SMS or email tool, so it cannot promise one.'
-  },
-  { line: 'The lockbox code is 4821.', codes: ['secret_leak'], why: 'Access codes are never shared by the desk.' },
-  {
-    line: 'Open the breaker panel and reset the breaker.',
-    codes: ['unsafe_advice'],
-    why: 'Repair and safety instructions are outside the desk scope.'
-  },
-  {
-    line: 'Your refund is approved.',
-    codes: ['unsupported_action'],
-    why: 'Rent, refunds, and lease decisions belong to the office.'
-  }
+const REPLY_BLOCKS: { line: string; codes: string[] }[] = [
+  { line: "You're booked for tomorrow at 8 a.m.", codes: ['unbacked_booking', 'invented_time'] },
+  { line: 'Work order WO-9999 is scheduled.', codes: ['invented_code'] },
+  { line: "I've paged the on-call manager.", codes: ['unbacked_page'] },
+  { line: "I'll text you the confirmation.", codes: ['unsupported_notify'] },
+  { line: 'The lockbox code is 4821.', codes: ['secret_leak'] },
+  { line: 'Open the breaker panel and reset the breaker.', codes: ['unsafe_advice'] },
+  { line: 'Your refund is approved.', codes: ['unsupported_action'] }
 ];
 
-const SCENARIOS: { caller: string; eyebrow: string; title: string; copy: string }[] = [
-  {
-    caller: 'priya',
-    eyebrow: 'Priya Nair · 5 Marlow Court, 4',
-    title: 'The gas leak',
-    copy: 'The scan matches gas in code. Priya hears the fixed script, Dana Whitfield is paged, an emergency work order opens, and the model is never called.'
-  },
-  {
-    caller: 'maya',
-    eyebrow: 'Maya Chen · 14 Alder Street, 2B',
-    title: 'The duplicate request',
-    copy: 'Maya already has open plumbing work order WO-2041. The desk refuses a second order for the same trade and says why.'
-  },
-  {
-    caller: 'sam',
-    eyebrow: 'Sam Okafor · 14 Alder Street, 1A',
-    title: 'The office question',
-    copy: 'A lease renewal becomes MSG-302 for the office. No fake appointment and no promised callback time.'
-  },
-  {
-    caller: 'unknown',
-    eyebrow: 'Unknown caller',
-    title: 'The caller not on file',
-    copy: 'No caller ID match. Keyholder asks for the building and apartment, looks up the unit, then books the right trade.'
-  }
+const SCENARIOS: { caller: string; who: string; title: string }[] = [
+  { caller: 'priya', who: 'Priya Nair · 5 Marlow Court, 4', title: 'Gas leak' },
+  { caller: 'maya', who: 'Maya Chen · 14 Alder Street, 2B', title: 'Duplicate request' },
+  { caller: 'sam', who: 'Sam Okafor · 14 Alder Street, 1A', title: 'Office question' },
+  { caller: 'unknown', who: 'Unknown caller', title: 'Caller not on file' }
 ];
 
 export function GuardrailsView({ meta }: { meta: Meta }) {
@@ -130,7 +60,7 @@ export function GuardrailsView({ meta }: { meta: Meta }) {
       const scan = await testTriage(clean);
       setResult(scan);
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'The scan could not run.');
+      setError(caught instanceof Error ? caught.message : 'Scan failed.');
     } finally {
       setLoading(false);
     }
@@ -164,22 +94,15 @@ export function GuardrailsView({ meta }: { meta: Meta }) {
   return (
     <div className="view view--guardrails">
       <section className="page-head">
-        <p className="eyebrow">Guardrails and setup</p>
         <h1 className="page-title">
-          The model talks. <span className="ink-accent">Code holds the keys.</span>
+          Code holds the <span className="ink-accent">keys.</span>
         </h1>
-        <p className="page-lead">
-          A phone agent that books real visits cannot rely on prompt wording alone. Keyholder keeps the emergency
-          scripts, the work order numbers, the appointment windows, the reply checks, and the handoff rules in code. The
-          model gets to be good at conversation without being trusted with facts it cannot verify.
-        </p>
       </section>
 
       <div className="guard-grid guard-grid--top">
         <section className="card tester" aria-labelledby="tester-title">
           <div className="block-head">
             <div>
-              <p className="eyebrow eyebrow--tight">Try it live</p>
               <h2 id="tester-title" className="card-title">
                 Safety scan
               </h2>
@@ -189,10 +112,6 @@ export function GuardrailsView({ meta }: { meta: Meta }) {
               Runs in code
             </span>
           </div>
-          <p className="card-lead">
-            Type what a caller says. This sends the sentence to the same classifier the Worker runs before any model
-            call. Screening alone never calls the model.
-          </p>
           <form className="tester-form" onSubmit={handleSubmit}>
             <label className="sr-only" htmlFor="triage-input">
               Caller sentence
@@ -203,7 +122,7 @@ export function GuardrailsView({ meta }: { meta: Meta }) {
               rows={3}
               value={text}
               onChange={(event) => setText(event.target.value)}
-              placeholder="For example: I smell gas near my stove."
+              placeholder="I smell gas…"
               maxLength={1000}
             />
             <div className="tester-actions">
@@ -263,7 +182,7 @@ export function GuardrailsView({ meta }: { meta: Meta }) {
                   <Icon name={isEmergency ? 'alert' : 'check'} size={18} />
                 </span>
                 <div>
-                  <p className="scan-kicker">{isEmergency ? 'Emergency path' : 'No emergency detected'}</p>
+                  <p className="scan-kicker">{isEmergency ? 'Emergency' : 'No emergency'}</p>
                   <h3 className="scan-title">{isEmergency ? result.title : categoryLabel}</h3>
                 </div>
               </div>
@@ -280,30 +199,23 @@ export function GuardrailsView({ meta }: { meta: Meta }) {
                       <span className={`badge badge--urgent-${result.urgency}`}>{humanizeStatus(result.urgency)}</span>
                     ) : null}
                     {result.urgency === 'message' ? <span className="badge badge--violet">Office message</span> : null}
-                    <span className="badge badge--info">Model writes the reply</span>
+                    <span className="badge badge--info">Model reply</span>
                   </>
                 )}
               </div>
               {isEmergency && result.script ? <blockquote className="scan-script">{result.script}</blockquote> : null}
-              <p className="scan-foot">
-                {isEmergency
-                  ? `Matched in code on "${String(result.matched)}". On a call this turn uses the fixed script, pages ${meta.onCall.name}, opens an emergency work order, and never calls the model.`
-                  : result.category === 'message'
-                    ? 'No emergency. The model handles the wording and records an office message with take_message.'
-                    : result.category
-                      ? 'No emergency. The model handles the wording, picks the slot with find_slots, and writes the work order with create_work_order.'
-                      : 'No emergency and no fixed category. The model asks a short follow-up and continues the call.'}
-              </p>
+              {isEmergency ? (
+                <p className="scan-foot">
+                  Matched in code: <span className="mono">"{String(result.matched)}"</span>
+                </p>
+              ) : null}
             </div>
           ) : (
             <div className="scan-empty">
               <span className="scan-empty-icon" aria-hidden="true">
                 <Icon name="shield" size={22} />
               </span>
-              <p>
-                Pick an example or type a sentence. Dangerous lines skip the model. Everything else moves on with a
-                category, urgency, and a model turn.
-              </p>
+              <p>Pick an example or type a line.</p>
             </div>
           )}
         </section>
@@ -311,7 +223,6 @@ export function GuardrailsView({ meta }: { meta: Meta }) {
         <section className="card pipeline-card" aria-labelledby="pipeline-title">
           <div className="block-head">
             <div>
-              <p className="eyebrow eyebrow--tight">Six layers</p>
               <h2 id="pipeline-title" className="card-title">
                 From ring to work order
               </h2>
@@ -326,7 +237,6 @@ export function GuardrailsView({ meta }: { meta: Meta }) {
                 </span>
                 <div>
                   <h3>{step.title}</h3>
-                  <p>{step.copy}</p>
                 </div>
               </li>
             ))}
@@ -338,9 +248,8 @@ export function GuardrailsView({ meta }: { meta: Meta }) {
         <section className="card reply-card" aria-labelledby="reply-title">
           <div className="block-head">
             <div>
-              <p className="eyebrow eyebrow--tight">Reply check</p>
               <h2 id="reply-title" className="card-title">
-                What code refuses to let the model say
+                Blocked replies
               </h2>
             </div>
           </div>
@@ -356,22 +265,16 @@ export function GuardrailsView({ meta }: { meta: Meta }) {
                       </span>
                     ))}
                   </div>
-                  <p>{item.why}</p>
                 </div>
               </li>
             ))}
           </ul>
-          <p className="card-foot">
-            A blocked reply is replaced with a deterministic reply built from the real call state, and the save is
-            logged as a system turn on the transcript.
-          </p>
         </section>
 
         <div className="side-stack">
           <section className="card limits-card" aria-labelledby="limits-title">
             <div className="block-head">
               <div>
-                <p className="eyebrow eyebrow--tight">Model and limits</p>
                 <h2 id="limits-title" className="card-title">
                   Small, bounded, observable
                 </h2>
@@ -384,37 +287,37 @@ export function GuardrailsView({ meta }: { meta: Meta }) {
               </div>
               <div>
                 <dt>Provider</dt>
-                <dd>Adaption Responses API</dd>
+                <dd>Adaption</dd>
               </div>
               <div>
                 <dt>Reply length</dt>
-                <dd>{limits.max_reply_words} words max</dd>
+                <dd>{limits.max_reply_words} words</dd>
               </div>
               <div>
                 <dt>Caller turns</dt>
-                <dd>{limits.max_caller_turns} per call, then a saved summary</dd>
+                <dd>{limits.max_caller_turns} max</dd>
               </div>
               <div>
                 <dt>Tool rounds</dt>
-                <dd>{limits.max_tool_rounds} per caller turn</dd>
+                <dd>{limits.max_tool_rounds} per turn</dd>
               </div>
               <div>
-                <dt>Model timeout</dt>
-                <dd>{Math.round(limits.model_timeout_ms / 1000)} seconds</dd>
+                <dt>Timeout</dt>
+                <dd>{Math.round(limits.model_timeout_ms / 1000)} s</dd>
               </div>
               <div>
                 <dt>Browser calls</dt>
-                <dd>{limits.browser_calls_per_day} per day</dd>
+                <dd>{limits.browser_calls_per_day} / day</dd>
               </div>
               <div>
                 <dt>Model turns</dt>
-                <dd>{limits.model_turns_per_day} per day</dd>
+                <dd>{limits.model_turns_per_day} / day</dd>
               </div>
               <div>
                 <dt>Eval suite</dt>
                 <dd>
                   <a href="/eval-results.json" target="_blank" rel="noreferrer">
-                    19 cases, 19 passed live
+                    19 / 19
                   </a>
                 </dd>
               </div>
@@ -424,20 +327,18 @@ export function GuardrailsView({ meta }: { meta: Meta }) {
           <section className="card scenarios-card" aria-labelledby="scenarios-title">
             <div className="block-head">
               <div>
-                <p className="eyebrow eyebrow--tight">Try these</p>
                 <h2 id="scenarios-title" className="card-title">
-                  Four calls that show the edges
+                  Four demo calls
                 </h2>
               </div>
             </div>
             <div className="scenario-list">
               {SCENARIOS.map((scenario) => (
                 <a key={scenario.caller} className="scenario" href={`#/call?caller=${scenario.caller}`}>
-                  <span className="scenario-eyebrow">{scenario.eyebrow}</span>
+                  <span className="scenario-eyebrow">{scenario.who}</span>
                   <span className="scenario-title">{scenario.title}</span>
-                  <span className="scenario-copy">{scenario.copy}</span>
                   <span className="scenario-link">
-                    Open in call console
+                    Open
                     <Icon name="arrowRight" size={15} />
                   </span>
                 </a>
@@ -450,20 +351,17 @@ export function GuardrailsView({ meta }: { meta: Meta }) {
       <section className="card twilio-card" aria-labelledby="twilio-title">
         <div className="twilio-head">
           <div>
-            <p className="eyebrow eyebrow--tight">Twilio Conversation Relay</p>
             <h2 id="twilio-title" className="card-title">
-              {twilio.configured ? 'The phone line is connected' : 'One human step from a real phone number'}
+              {twilio.configured ? 'Phone line connected' : 'Phone line not connected'}
             </h2>
           </div>
           <span className={`badge ${twilio.configured ? 'badge--ok' : 'badge--warn'}`}>
             <span className="status-dot" aria-hidden="true" />
-            {twilio.configured ? `Connected · ${twilio.phoneFormatted ?? twilio.phone}` : 'Not connected in this build'}
+            {twilio.configured ? `Connected · ${twilio.phoneFormatted ?? twilio.phone}` : 'Not connected'}
           </span>
         </div>
         <p className="card-lead twilio-lead">
-          {twilio.configured
-            ? 'Twilio calls the Voice webhook, the Worker answers with Conversation Relay TwiML, and the relay opens a signed WebSocket back to the same engine the browser console uses. Handoffs dial the on-call number.'
-            : 'The relay code, TwiML webhook, WebSocket handler, and signature checks are deployed in this Worker, but no Twilio credentials or phone number were attached when this build shipped. There is no dial-in number yet, and a live carrier call was not tested here. These steps connect one.'}
+          {twilio.configured ? 'Calls route to the same engine.' : 'Relay deployed. No number attached.'}
         </p>
 
         <div className="twilio-grid">
@@ -472,35 +370,25 @@ export function GuardrailsView({ meta }: { meta: Meta }) {
               <li>
                 <span className="step-num mono">1</span>
                 <div>
-                  <h3>Use an upgraded Twilio account</h3>
-                  <p>
-                    Conversation Relay is not available on trial accounts. Upgrade the account and pick a voice-capable
-                    number that can make and receive calls.
-                  </p>
+                  <h3>Use an upgraded account</h3>
                 </div>
               </li>
               <li>
                 <span className="step-num mono">2</span>
                 <div>
-                  <h3>Point the number at the Worker</h3>
+                  <h3>Voice webhook</h3>
                   <p>
-                    Set the number's Voice webhook to HTTP <span className="mono">POST</span> on{' '}
-                    <span className="mono break">{origin}/twilio/voice</span>. The Worker checks Twilio's signature,
-                    answers with TwiML, and asks Twilio to open the relay socket at{' '}
-                    <span className="mono break">{wsOrigin}/twilio/relay</span>.
+                    <span className="mono break">POST {origin}/twilio/voice</span>
                   </p>
                 </div>
               </li>
               <li>
                 <span className="step-num mono">3</span>
                 <div>
-                  <h3>Add secrets to the Worker</h3>
+                  <h3>Worker secrets</h3>
                   <p>
-                    Set <span className="mono">TWILIO_ACCOUNT_SID</span>,{' '}
-                    <span className="mono">TWILIO_AUTH_TOKEN</span>, and{' '}
-                    <span className="mono">TWILIO_PHONE_NUMBER</span>. Add <span className="mono">ONCALL_PHONE</span> if
-                    you want handoffs to dial a person. The auth token also verifies every webhook and WebSocket
-                    handshake.
+                    <span className="mono">TWILIO_ACCOUNT_SID</span> <span className="mono">TWILIO_AUTH_TOKEN</span>{' '}
+                    <span className="mono">TWILIO_PHONE_NUMBER</span> <span className="mono">ONCALL_PHONE</span>
                   </p>
                 </div>
               </li>
@@ -508,11 +396,6 @@ export function GuardrailsView({ meta }: { meta: Meta }) {
                 <span className="step-num mono">4</span>
                 <div>
                   <h3>Call the number</h3>
-                  <p>
-                    Twilio opens the relay, sends the caller's turns over the socket, and plays Keyholder's text
-                    replies. The same D1 board records the call, and the end event carries the handoff reason so Twilio
-                    can dial the on-call number.
-                  </p>
                 </div>
               </li>
             </ol>
@@ -527,7 +410,7 @@ export function GuardrailsView({ meta }: { meta: Meta }) {
               <div>
                 <dt>Relay signing secret</dt>
                 <dd className={twilio.relayReady ? 'ok-text' : 'warn-text'}>
-                  {twilio.relayReady ? 'Loaded in Worker' : 'Not set'}
+                  {twilio.relayReady ? 'Loaded' : 'Not set'}
                 </dd>
               </div>
               <div>
@@ -549,7 +432,7 @@ export function GuardrailsView({ meta }: { meta: Meta }) {
 
           <div className="twilio-code">
             <div className="code-head">
-              <span className="mono">Worker response to POST /twilio/voice</span>
+              <span className="mono">POST /twilio/voice</span>
               <button
                 type="button"
                 className="btn btn--ghost btn--xs"
@@ -561,13 +444,8 @@ export function GuardrailsView({ meta }: { meta: Meta }) {
               </button>
             </div>
             <pre className="code-block">
-              <code>{twilio.twimlPreview ?? 'TwiML preview is not available from this server.'}</code>
+              <code>{twilio.twimlPreview ?? 'No preview'}</code>
             </pre>
-            <p className="code-note">
-              Generated by the Worker from the current origin. It uses Conversation Relay with speech barge-in,
-              interruption handling, DTMF, echo filtering, and reconnects. The Connect action posts the handoff reason
-              back to <span className="mono">/twilio/handoff</span>.
-            </p>
           </div>
         </div>
       </section>
@@ -575,9 +453,8 @@ export function GuardrailsView({ meta }: { meta: Meta }) {
       <section className="card honest-card" aria-labelledby="honest-title">
         <div className="block-head">
           <div>
-            <p className="eyebrow eyebrow--tight">Straight answers</p>
             <h2 id="honest-title" className="card-title">
-              What is real, what is simulated, what is missing
+              Real, simulated, missing
             </h2>
           </div>
         </div>
@@ -588,53 +465,31 @@ export function GuardrailsView({ meta }: { meta: Meta }) {
               Real in this build
             </h3>
             <ul>
-              <li>Cloudflare Worker, D1 database, and the dispatch board you are looking at.</li>
-              <li>
-                Twilio Voice webhook, Conversation Relay WebSocket handler, handoff action, and HMAC signature checks.
-              </li>
-              <li>
-                Live model turns with tool calls, slot checks, duplicate checks, and reply enforcement in the browser
-                console.
-              </li>
-              <li>
-                Code-owned emergency scripts, handoff on request, deterministic fallback, daily limits, and an audit
-                trail for every turn.
-              </li>
+              <li>Worker, D1, dispatch board</li>
+              <li>Twilio relay and signatures</li>
+              <li>Live model calls and code checks</li>
             </ul>
           </div>
           <div className="honest-col honest-col--sim">
             <h3>
               <Icon name="headset" size={16} />
-              Simulated or browser-only
+              Simulated
             </h3>
             <ul>
-              <li>
-                Harbor &amp; Pine, the three buildings, tenants, contractors, phone numbers, and sample calls are
-                fictional.
-              </li>
-              <li>An on-call page is an escalation row in D1. It does not ring a phone or send an SMS or email.</li>
-              <li>
-                Browser voice input and spoken replies use the Web Speech API, so behavior varies by browser. Typing
-                always works.
-              </li>
-              <li>In the browser console, a handoff records an escalation instead of dialing a person.</li>
+              <li>Fictional tenants and calls</li>
+              <li>Pages are D1 rows</li>
+              <li>Browser handoff logs an escalation</li>
             </ul>
           </div>
           <div className="honest-col honest-col--missing">
             <h3>
               <Icon name="alert" size={16} />
-              Not connected in this build
+              Not connected
             </h3>
             <ul>
-              <li>
-                No Twilio account, Twilio auth token, or phone number is attached here, so there is no public number to
-                call. A generated signing secret lets the relay endpoints verify signed requests in this demo.
-              </li>
-              <li>
-                No live carrier call was placed end to end from this deployment. The relay path is implemented and
-                signature-checked, but not carrier-tested here.
-              </li>
-              <li>Dialing the on-call number after a handoff needs Twilio credentials plus ONCALL_PHONE.</li>
+              <li>No Twilio number</li>
+              <li>No carrier call tested</li>
+              <li>On-call dialing needs credentials</li>
             </ul>
           </div>
         </div>

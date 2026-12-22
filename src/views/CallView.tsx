@@ -28,7 +28,7 @@ function outcomeHeadline(kind: string): string {
   if (kind === 'emergency') return 'On-call manager paged';
   if (kind === 'message') return 'Office message logged';
   if (kind === 'handoff') return 'Transferred to a person';
-  if (kind === 'duplicate') return 'Existing work order on file';
+  if (kind === 'duplicate') return 'Duplicate work order';
   return 'Call ended';
 }
 
@@ -51,7 +51,7 @@ export function CallView({
   const validInitial =
     initialCaller && meta.callers.some((caller) => caller.id === initialCaller) ? initialCaller : null;
   const [selectedCallerId, setSelectedCallerId] = useState<string>(validInitial ?? meta.callers[0]?.id ?? 'maya');
-  const [sessionId, setSessionId] = useState<string | null>(null);
+  const [, setSessionId] = useState<string | null>(null);
   const [detail, setDetail] = useState<CallDetail | null>(null);
   const [emergency, setEmergency] = useState<EmergencyState | null>(null);
   const [connecting, setConnecting] = useState(false);
@@ -85,7 +85,6 @@ export function CallView({
     () => turns.filter((turn) => turn.role === 'system' && /fallback/i.test(turn.text ?? '')).length,
     [turns]
   );
-  const latestAgent = useMemo(() => lastAgentTurn(turns), [turns]);
 
   function resetToIdle() {
     speech.cancelSpeech();
@@ -177,7 +176,7 @@ export function CallView({
       speech.speak(result.greeting);
       void onDeskChanged();
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'Could not start the call.');
+      setError(caught instanceof Error ? caught.message : 'Call did not start.');
     } finally {
       if (mountedRef.current) setConnecting(false);
     }
@@ -210,7 +209,7 @@ export function CallView({
       void onDeskChanged();
     } catch (caught) {
       if (!mountedRef.current) return;
-      setError(caught instanceof Error ? caught.message : 'That turn did not go through. Try again.');
+      setError(caught instanceof Error ? caught.message : 'Turn failed. Try again.');
       setInput(text);
     } finally {
       if (mountedRef.current) setBusy(false);
@@ -232,7 +231,7 @@ export function CallView({
       setDetail(result.call);
       void onDeskChanged();
     } catch (caught) {
-      if (mountedRef.current) setError(caught instanceof Error ? caught.message : 'Could not end the call.');
+      if (mountedRef.current) setError(caught instanceof Error ? caught.message : 'Call did not end.');
     } finally {
       if (mountedRef.current) setBusy(false);
     }
@@ -287,25 +286,25 @@ export function CallView({
 
   const statusLabel =
     stage === 'connecting'
-      ? 'Opening the line'
+      ? 'Opening…'
       : stage === 'idle'
         ? 'Ready'
         : stage === 'ended'
-          ? 'Call ended'
+          ? 'Ended'
           : busy
-            ? 'Keyholder is thinking'
+            ? 'Thinking…'
             : speech.listening
-              ? 'Listening'
+              ? 'Listening…'
               : speech.speaking
-                ? 'Keyholder is speaking'
-                : 'On the line';
+                ? 'Speaking…'
+                : 'Live';
 
   const caption = speech.listening
-    ? speech.interim || 'Listening to the caller…'
+    ? speech.interim || 'Listening…'
     : inCall
       ? speech.speaking || lastCaption
         ? lastCaption
-        : 'Go ahead. Tap to speak or type below.'
+        : 'Tap to speak or type.'
       : '';
 
   const quickLines = useMemo(() => {
@@ -315,30 +314,13 @@ export function CallView({
 
   const outcome = call?.outcome ?? null;
   const outcomeKind = outcome?.kind ?? 'none';
-  const outcomeNote =
-    outcomeKind === 'handoff'
-      ? `Browser demo: the handoff is recorded as an on-call escalation for ${meta.onCall.name}. With Twilio connected, the relay ends with a handoff event and Twilio dials the on-call number.`
-      : outcomeKind === 'emergency'
-        ? `Browser demo: the page is a recorded escalation row and an emergency work order in D1. In a live Twilio call the fixed script plays and the on-call number is dialed after the relay ends.`
-        : outcomeKind === 'work_order'
-          ? 'Saved in D1. The dispatch board shows it in the work orders lane as soon as the tool returns.'
-          : outcomeKind === 'message'
-            ? 'Saved in D1 for the office during business hours. No appointment or callback time is promised.'
-            : outcomeKind === 'duplicate'
-              ? 'No second work order was created. The existing order stays with the same crew, and the office can add a note for the caller.'
-              : 'The call ended without a ticket. Nothing was invented.';
 
   return (
     <div className="view view--call">
       <section className="page-head page-head--compact">
-        <p className="eyebrow">Browser call console</p>
         <h1 className="page-title">
-          Talk to the desk. <span className="ink-accent">Watch it work.</span>
+          Talk to the <span className="ink-accent">desk.</span>
         </h1>
-        <p className="page-lead">
-          Pick a synthetic caller and start a call. This console sends each caller turn to the same Worker engine the
-          Twilio relay uses. Voice runs through your browser's speech tools, and typing works at any point.
-        </p>
       </section>
 
       <div className="call-grid">
@@ -348,7 +330,7 @@ export function CallView({
               <div className="console-title-wrap">
                 <span className={`live-dot${inCall ? ' live-dot--on' : ''}`} aria-hidden="true" />
                 <h2>Call console</h2>
-                <span className="console-mode mono">browser · text + speech</span>
+                <span className="console-mode mono">browser</span>
               </div>
               <div className="console-tools">
                 <span className={`timer-chip${inCall ? ' timer-chip--on' : ''}`} title="Call timer">
@@ -370,8 +352,7 @@ export function CallView({
 
             <div className="persona-block">
               <div className="block-head">
-                <h3 className="section-label">1. Pick a caller</h3>
-                <span className="block-hint">Fictional tenants with synthetic phone numbers</span>
+                <h3 className="section-label">Pick a caller</h3>
               </div>
               <fieldset className="personas" aria-label="Demo callers">
                 {meta.callers.map((caller) => {
@@ -391,11 +372,8 @@ export function CallView({
                       <span className="persona-text">
                         <span className="persona-name">{caller.name}</span>
                         <span className="persona-unit">
-                          {caller.unitLabel
-                            ? caller.unitLabel.replace(/, apartment /, ' · ')
-                            : 'Not in the tenant list'}
+                          {caller.unitLabel ? caller.unitLabel.replace(/, apartment /, ' · ') : 'Not on file'}
                         </span>
-                        <span className="persona-hint">{caller.hint}</span>
                       </span>
                     </button>
                   );
@@ -407,9 +385,7 @@ export function CallView({
               className={`call-stage call-stage--${stage}${inCall && emergency ? ' call-stage--emergency' : ''}${call?.status === 'handoff' ? ' call-stage--handoff' : ''}`}
             >
               <div className="stage-top">
-                <span className="stage-step">
-                  {stage === 'idle' ? '2. Start the call' : stage === 'ended' ? 'Call complete' : '2. Live call'}
-                </span>
+                <span className="stage-step">{stage === 'idle' ? 'Start' : stage === 'ended' ? 'Ended' : 'Live'}</span>
                 <span className={`stage-status stage-status--${stage}`}>
                   <span className="status-dot" aria-hidden="true" />
                   {statusLabel}
@@ -423,11 +399,6 @@ export function CallView({
                     The line is open,{' '}
                     {selectedCaller.name.split(' ')[0] === 'Unknown' ? 'caller' : selectedCaller.name.split(' ')[0]}.
                   </h3>
-                  <p className="stage-copy">
-                    Keyholder greets you, screens every sentence for emergencies in code, and either books a visit,
-                    takes an office message, hands you to the on-call manager, or ends the call. The opening line for
-                    this caller is ready in the chips below.
-                  </p>
                   <button
                     type="button"
                     className="btn btn--primary btn--lg"
@@ -444,8 +415,7 @@ export function CallView({
               {stage === 'connecting' ? (
                 <div className="stage-live">
                   <Waveform mode="connecting" />
-                  <p className="stage-title stage-title--sm">Opening the line…</p>
-                  <p className="stage-copy">Creating the call session and loading the greeting.</p>
+                  <p className="stage-title stage-title--sm">Opening…</p>
                 </div>
               ) : null}
 
@@ -458,8 +428,8 @@ export function CallView({
                         <Icon name="alert" size={18} />
                       </span>
                       <div>
-                        <p className="emergency-title">Emergency path: {emergency.title}</p>
-                        <p className="emergency-sub">Fixed script active · 0 model calls · {meta.onCall.name} paged</p>
+                        <p className="emergency-title">Emergency: {emergency.title}</p>
+                        <p className="emergency-sub">0 model calls · {meta.onCall.name} paged</p>
                       </div>
                     </output>
                   ) : null}
@@ -484,11 +454,7 @@ export function CallView({
                       }
                     >
                       <Icon name={speech.listening ? 'micOff' : 'mic'} size={18} />
-                      {speech.listening
-                        ? 'Listening… tap to stop'
-                        : speech.speaking
-                          ? 'Interrupt and speak'
-                          : 'Tap to speak'}
+                      {speech.listening ? 'Listening…' : speech.speaking ? 'Interrupt and speak' : 'Tap to speak'}
                     </button>
                     <button
                       type="button"
@@ -500,21 +466,8 @@ export function CallView({
                       End call
                     </button>
                   </div>
-                  {!speech.sttSupported ? (
-                    <p className="voice-note">
-                      Voice input is not available in this browser. Type what the caller says below.
-                    </p>
-                  ) : null}
-                  {!speech.ttsSupported ? (
-                    <p className="voice-note">
-                      Spoken replies are not available in this browser. Replies appear in the transcript.
-                    </p>
-                  ) : null}
-                  {speech.speaking ? (
-                    <p className="voice-note voice-note--soft">
-                      Tap the microphone to interrupt and talk over the agent.
-                    </p>
-                  ) : null}
+                  {!speech.sttSupported ? <p className="voice-note">Voice input unavailable</p> : null}
+                  {!speech.ttsSupported ? <p className="voice-note">Replies appear as text</p> : null}
                 </div>
               ) : null}
 
@@ -544,8 +497,7 @@ export function CallView({
                         {humanizeStatus(call.status)}
                       </span>
                     </div>
-                    <p className="outcome-summary">{outcome?.summary ?? 'The call ended.'}</p>
-                    <p className="outcome-note">{outcomeNote}</p>
+                    <p className="outcome-summary">{outcome?.summary ?? 'Call ended.'}</p>
                   </div>
                   <div className="call-controls">
                     <button
@@ -593,12 +545,7 @@ export function CallView({
 
             <div className="composer-block">
               <div className="block-head">
-                <h3 className="section-label">3. Caller line</h3>
-                <span className="block-hint">
-                  {inCall
-                    ? 'Type or pick a line. The desk replies out loud and in the transcript.'
-                    : 'Available once the call starts'}
-                </span>
+                <h3 className="section-label">Caller line</h3>
               </div>
               <form className="composer" onSubmit={handleSubmit}>
                 <label className="sr-only" htmlFor="caller-input">
@@ -610,7 +557,7 @@ export function CallView({
                   type="text"
                   value={input}
                   onChange={(event) => setInput(event.target.value)}
-                  placeholder={inCall ? 'Type what the caller says…' : 'Start a call to talk to Keyholder'}
+                  placeholder={inCall ? 'Type a line…' : 'Start a call first'}
                   disabled={!inCall || busy}
                   maxLength={1000}
                   autoComplete="off"
@@ -639,20 +586,14 @@ export function CallView({
             <div className="transcript-card">
               <div className="block-head">
                 <h3 className="section-label">Transcript</h3>
-                <span className="block-hint">
-                  {detail
-                    ? `${turns.filter((turn) => turn.role === 'agent').length} agent turns · ${toolTurns.length} desk actions`
-                    : 'Waiting for a call'}
-                </span>
+                {detail ? (
+                  <span className="block-hint">
+                    {turns.filter((turn) => turn.role === 'agent').length} replies · {toolTurns.length} actions
+                  </span>
+                ) : null}
               </div>
               <div className="transcript-scroll" ref={transcriptRef} aria-live="polite">
-                {detail ? (
-                  <Transcript turns={turns} meta={meta} />
-                ) : (
-                  <p className="transcript-empty">
-                    Every caller line, desk action, and agent reply appears here as the call runs.
-                  </p>
-                )}
+                {detail ? <Transcript turns={turns} meta={meta} /> : <p className="transcript-empty">No turns yet</p>}
               </div>
             </div>
           </section>
@@ -674,23 +615,23 @@ export function CallView({
                 <dd>{call?.caller_name ?? selectedCaller.name}</dd>
               </div>
               <div>
-                <dt>Unit on file</dt>
-                <dd>{call?.unit_label ?? selectedCaller.unitLabel ?? 'Not on file yet'}</dd>
+                <dt>Unit</dt>
+                <dd>{call?.unit_label ?? selectedCaller.unitLabel ?? 'Unknown'}</dd>
               </div>
               <div>
                 <dt>Path</dt>
-                <dd>{emergency && inCall ? 'Emergency script' : call ? humanizeStatus(call.status) : 'No call yet'}</dd>
+                <dd>{emergency && inCall ? 'Emergency' : call ? humanizeStatus(call.status) : 'Idle'}</dd>
               </div>
               <div>
                 <dt>Model calls</dt>
                 <dd className="mono">{call?.model_calls ?? 0}</dd>
               </div>
               <div>
-                <dt>Model cost</dt>
+                <dt>Cost</dt>
                 <dd className="mono">{formatCost(call?.cost_usd ?? 0)}</dd>
               </div>
               <div>
-                <dt>Last model latency</dt>
+                <dt>Latency</dt>
                 <dd className="mono">{formatLatency(call?.latency_ms ?? 0)}</dd>
               </div>
               <div>
@@ -698,7 +639,7 @@ export function CallView({
                 <dd className="mono">{guardrailSaves}</dd>
               </div>
               <div>
-                <dt>Fallback replies</dt>
+                <dt>Fallbacks</dt>
                 <dd className="mono">{fallbackUses}</dd>
               </div>
             </dl>
@@ -707,17 +648,10 @@ export function CallView({
           <section className="card actions-card">
             <div className="block-head">
               <h3 className="section-label">Desk actions</h3>
-              <span className="block-hint">
-                {toolTurns.length === 0
-                  ? 'No tools yet'
-                  : `${toolTurns.length} tool call${toolTurns.length === 1 ? '' : 's'}`}
-              </span>
+              <span className="block-hint">{toolTurns.length === 0 ? '' : `${toolTurns.length} calls`}</span>
             </div>
             {toolTurns.length === 0 ? (
-              <p className="side-empty">
-                When Keyholder looks up a unit, checks a crew window, books a work order, pages on-call, or takes a
-                message, the call shows up here.
-              </p>
+              <p className="side-empty">No actions yet</p>
             ) : (
               <ol className="action-log">
                 {toolTurns.map((turn) => {
@@ -745,12 +679,8 @@ export function CallView({
               <Icon name="shield" size={20} />
             </span>
             <h3>Code owns the sharp edges</h3>
-            <p>
-              Emergencies and requests for a person skip the model. Fixed scripts page the on-call manager, and every
-              model reply is checked against the real tool results before it is spoken.
-            </p>
             <a className="text-link" href="#/guardrails">
-              See the guardrails
+              Guardrails
               <Icon name="arrowRight" size={15} />
             </a>
           </section>
@@ -761,12 +691,9 @@ export function CallView({
                 <h3 className="section-label">Twilio line</h3>
                 <span className="badge badge--warn">Not connected</span>
               </div>
-              <p>
-                No Twilio number is attached to this build, so calls run in this browser console. The TwiML webhook,
-                WebSocket relay, and signature checks are deployed and wait for credentials.
-              </p>
+              <p>Calls run in this browser.</p>
               <a className="text-link" href="#/guardrails">
-                Twilio setup steps
+                Twilio setup
                 <Icon name="arrowRight" size={15} />
               </a>
             </section>
@@ -777,8 +704,7 @@ export function CallView({
                 <span className="badge badge--ok">Connected</span>
               </div>
               <p>
-                Call <strong>{meta.twilio.phoneFormatted ?? meta.twilio.phone}</strong> to reach the same engine over
-                Conversation Relay.
+                Call <strong>{meta.twilio.phoneFormatted ?? meta.twilio.phone}</strong>
               </p>
               <a className="text-link" href="#/guardrails">
                 Relay details
@@ -786,13 +712,6 @@ export function CallView({
               </a>
             </section>
           )}
-
-          {latestAgent ? (
-            <p className="side-footnote">
-              Session <span className="mono">{sessionId ? sessionId.slice(0, 8) : 'none'}</span> · every turn is logged
-              in D1
-            </p>
-          ) : null}
         </aside>
       </div>
     </div>
